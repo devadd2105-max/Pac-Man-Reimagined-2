@@ -75,15 +75,25 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
 .boost button .cool{position:absolute;inset:0;background:#35c47a30;transform-origin:left;transform:scaleX(0);pointer-events:none}
 .keys{color:#8e99cc;font-size:11px}
 @media(pointer:coarse){.keys{display:none}}
+.boost.bar2{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.boost.bar2 select,.boost.bar2 button{padding:6px 8px;font-size:13px}
+.boost.bar2 .seg{width:auto;max-width:none}.boost.bar2 .seg{flex:none}.boost.bar2 .seg button{border:0;padding:6px 9px;color:#8e99cc;white-space:nowrap;flex:none}.boost.bar2 .seg button[aria-pressed=true]{color:#fff}
+.boost.bar2 b{font-size:13px}.boost.bar2 label{display:flex;align-items:center;gap:5px;font-size:13px;color:#bdc6f0}
+.boost.bar2 input[type=checkbox]{width:18px;height:18px;accent-color:#8b5cf6}
+#scrub{flex:1;min-width:90px;accent-color:#8b5cf6;pointer-events:none}
+.card .info{grid-column:1/-1;font-size:11px;color:#aab3e0;min-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cmds{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.card .cmds button{margin:0;padding:5px 0;font-size:11px;border-radius:7px}
+.card .cmds button[aria-pressed=true]{background:var(--c);color:#080a18;border-color:var(--c);font-weight:700}
 /* Landscape tablets and laptops: a pad under each thumb, everything on one screen. */
 @media(orientation:landscape) and (min-width:900px){
  main{grid-template-columns:186px minmax(0,1fr) 186px;grid-template-areas:"head head head" "pad0 board pad1" "pad0 msg pad1" "cards cards cards" "boost boost boost"}
- .stage{max-width:max(480px,calc((100vh - 330px)*31/17));max-width:max(480px,calc((100dvh - 330px)*31/17))}
+ .stage{max-width:max(480px,calc((100vh - 372px)*31/17));max-width:max(480px,calc((100dvh - 372px)*31/17))}
  .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 6px;align-items:center}
  .card .top{flex-direction:column;margin:0}
  .card button{margin:0;padding:7px 2px}
  .card [data-a=undo]{grid-column:1/-1}
- .boost{flex-direction:row}.boost button{flex:1}
+ .boost{flex-direction:row}.boost:not(.bar2) button{flex:1}
 }
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "board board" "msg msg" "pad0 pad1" "boost boost" "cards cards"}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{width:100%}.overlay{position:fixed;z-index:5}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
@@ -108,23 +118,39 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
  <canvas id="board" aria-label="Maze"></canvas>
  <div class="overlay" id="intro" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Pick a ghost card, then draw its route on the maze.</li><li>Press Start. Take over up to two ghosts.</li><li>Catch the runner 3 times before it gets away.</li></ol>
+  <ol><li>Pick a ghost card, then draw its route on the maze.</li><li>Give it up to two rules. Spot sets where it ambushes or guards.</li><li>Press Start. Steer up to two ghosts, or give quick commands.</li><li>Catch the runner 3 times before it gets away.</li></ol>
+  <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
   <p>Each control pad can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
  </div></div>
  <div class="overlay" id="count" hidden></div>
  <div class="overlay" id="end" hidden><div class="panel">
   <h2 id="endTitle"></h2><p id="endText"></p>
-  <button class="primary" id="again">Play again</button><button id="edit">Edit routes</button>
+  <button class="primary" id="again">Play again</button><button id="watch">Watch replay</button><button id="edit">Edit routes</button>
  </div></div>
 </div>
 <div id="msg" role="status"></div>
 <div class="row" id="cards"></div>
 <div class="slot panel" id="slot0"></div>
-<div class="boost">
+<div class="boost bar2" id="editor">
+ <b id="editName"></b>
+ <select id="mode" aria-label="Route type"><option value="loop">Loop</option><option value="bounce">Back and forth</option><option value="once">Run once</option></select>
+ <div class="seg" role="group" aria-label="Tap tool"><button data-tool="draw">Draw</button><button data-tool="wait">Wait 3s</button><button data-tool="spot">Spot</button></div>
+ <select id="rule0" aria-label="First rule"></select>
+ <select id="rule1" aria-label="Second rule"></select>
+ <label><input type="checkbox" id="timer"> 30s timer</label>
+</div>
+<div class="boost" id="boosts">
  <button data-boost="slow"><span class="cool"></span>🐌 Slow runner · −300 <span class="keys">Z</span></button>
  <button data-boost="speed"><span class="cool"></span>⚡ Speed ghosts · −300 <span class="keys">X</span></button>
  <button data-boost="seal"><span class="cool"></span>🧱 Seal section · −500 <span class="keys">C</span></button>
+</div>
+<div class="boost bar2" id="replaybar" hidden>
+ <b>REPLAY</b>
+ <button id="rplay">Pause</button><button id="rrestart">Restart</button>
+ <div class="seg" role="group" aria-label="Replay speed"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button></div>
+ <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay progress" tabindex="-1">
+ <button id="rexit">Done</button>
 </div>
 <div class="slot panel" id="slot1"></div>
 </main>
@@ -194,23 +220,33 @@ function route(S,a,b){
  const path=[];for(let k=b;k!==a;k=prev.get(k))path.push(k);
  return path.reverse();
 }
-// Closed loop through the spawn and every waypoint.
-function buildLoop(S,spawn,points){
+// Path from the spawn through every waypoint; a loop also returns to the spawn.
+function buildLoop(S,spawn,points,mode='loop'){
  if(!points.length)return[spawn];
  const loop=[spawn];let at=spawn;
- for(const p of [...points,spawn]){loop.push(...route(S,at,p));at=p}
- if(loop.length>1)loop.pop();
+ for(const p of mode==='loop'?[...points,spawn]:points){loop.push(...route(S,at,p));at=p}
+ if(mode==='loop'&&loop.length>1)loop.pop();
  return loop;
 }
+const STEP=1/60;
+const blankPlan=()=>({points:[],waits:[],mode:'loop',rules:['',''],spot:null});
+const RULES={hunter:'Hunter',ambusher:'Ambusher',cutter:'Cutter',guard:'Guard'};
+const POWER_CELLS=[K(1,3),K(29,3),K(1,15),K(29,15)];
 
 const mover=k=>({at:k,to:k,t:0,dir:-1,want:-1});
 function newGame(map,plans,level){
  const S={map,wall:makeMaze(MAPS[map]),sealed:new Set(),sealT:0,slowT:0,speedT:0,cool:{slow:0,speed:0,seal:0},
   rand:rng(MAPS[map].seed+7),level,time:0,hungry:0,catches:0,score:0,spent:0,over:null,fright:0,events:[]};
- S.pellets=new Set();S.power=new Set([K(1,3),K(29,3),K(1,15),K(29,15)]);
+ S.pellets=new Set();S.power=new Set(POWER_CELLS);S.tick=0;S.log=[];
  for(let k=0;k<W*H;k++)if(!S.wall[k]&&k!==RUNNER_SPAWN&&!GHOSTS.some(g=>g.spawn===k))S.pellets.add(k);
  S.runner=mover(RUNNER_SPAWN);
- S.ghosts=GHOSTS.map((g,i)=>({...mover(g.spawn),home:g.spawn,loop:buildLoop(S,g.spawn,plans[i]||[]),idx:0,back:[],slot:-1,out:0}));
+ S.ghosts=GHOSTS.map((g,i)=>{
+  const plan={...blankPlan(),...(plans[i]||{})};
+  const nearest=distances(S,[g.spawn]);
+  const spot=plan.spot??[...POWER_CELLS].sort((a,b)=>nearest[a]-nearest[b])[0];
+  return{...mover(g.spawn),home:g.spawn,loop:buildLoop(S,g.spawn,plan.points,plan.mode),mode:plan.mode,
+   waits:[...plan.waits],rules:plan.rules.filter(Boolean),spot,idx:0,way:1,back:[],slot:-1,out:0,cmd:'',act:'route',pause:0,waited:-1};
+ });
  return S;
 }
 
@@ -229,15 +265,16 @@ function runnerChoice(S){
  for(const [n,d] of opts){
   const seen=new Map([[p.at,0],[n,1]]), q=[n];
   let target=999, room=0;
-  const safe=(k,s)=>S.hungry>8?gd[k]>1:S.level==='easy'?gd[k]>2:gd[k]>s+margin;
+  const safe=(k,s)=>S.hungry>8?gd[k]>1:S.level==='easy'?gd[k]>2:gd[k]>s*.9+margin;
   if(safe(n,1))for(let i=0;i<q.length;i++){
    const k=q[i], s=seen.get(k);room++;
-   if(target===999&&(S.pellets.has(k)||prey.has(k)))target=prey.has(k)?s-8:s;
-   if(S.power.has(k)&&S.pellets.has(k)&&gd[p.at]<7)target=Math.min(target,s-10);
+   if(target===999&&((S.pellets.has(k)&&!(S.level==='hard'&&S.power.has(k)&&gd[p.at]>=9&&S.pellets.size>8))||prey.has(k)))target=prey.has(k)?s-8:s;
+   if(S.power.has(k)&&S.pellets.has(k)&&gd[p.at]<8)target=Math.min(target,s-20);
    for(const [m] of neighbours(S,k))if(!seen.has(m)&&safe(m,s+1)){seen.set(m,s+1);q.push(m)}
   }
   // Safe options with a dot beat everything; otherwise keep the most space.
-  let value=room?(target<999?1000-target*10:300)+Math.min(room,60):gd[n];
+  const space=S.level==='hard'&&gd[p.at]<10?Math.min(room,160)*3:Math.min(room,60);
+  let value=room?(target<999?1000-target*10:300)+space:gd[n];
   if(S.level==='hard'&&S.hungry<=8&&room&&room<8)value-=800;
   if(p.dir>=0&&d===(p.dir+2)%4)value-=4;
   if(!best||value>best.value)best={d,value};
@@ -245,23 +282,74 @@ function runnerChoice(S){
  return best.d;
 }
 
+// Where the runner is likely to flee: far from the ghosts pressing it, still close to the runner.
+function cutTarget(S,g){
+ const from=distances(S,[S.runner.at]);
+ const pressing=S.ghosts.filter(o=>o!==g&&!o.out).map(o=>o.at);
+ const them=distances(S,pressing.length?pressing:[g.at]), me=distances(S,[g.at]);
+ let best=-1,score=-1e9;
+ for(let k=0;k<W*H;k++){
+  if(from[k]<3||from[k]>7)continue;
+  const v=Math.min(them[k],20)*3-me[k]*2-from[k];
+  if(v>score){score=v;best=k}
+ }
+ return best<0||from[g.at]<4||best===g.at?S.runner.at:best;
+}
+// Returns what a ghost nobody is steering wants to do now.
+function decide(S,g){
+ if(g.cmd==='hold')return'hold';
+ if(g.cmd==='return')return'route';
+ if(g.cmd==='chase'||g.cmd==='cut')return S.fright?'flee':g.cmd;
+ if(!g.rules.length)return'route';
+ if(S.fright)return'flee';
+ const run=distances(S,[S.runner.at]), keen=g.act==='chase'?3:0;
+ for(const r of g.rules){
+  if(r==='hunter'&&run[g.at]<=6+keen)return'chase';
+  if(r==='ambusher'&&run[g.spot]<=5+keen)return'chase';
+  if(r==='guard'&&run[g.spot]<=6+keen)return'chase';
+  if(r==='cutter'&&S.ghosts.some(o=>o!==g&&!o.out&&(o.act==='chase'||run[o.at]<=5)))return'cut';
+ }
+ return g.rules.find(r=>r==='ambusher'||r==='guard')||'route';
+}
+const stepTo=(S,g,k)=>{const p=route(S,g.at,k);return p.length?p[0]:g.at};
+function followRoute(S,g,opts){
+ if(g.waited!==g.at)g.waited=-1;
+ if(g.pause>0)return g.at;
+ if(g.waits.includes(g.at)&&g.waited<0){g.waited=g.at;g.pause=3;return g.at}
+ if(g.back.length){
+  if(opts.some(o=>o[0]===g.back[0]))return g.back.shift();
+  g.back=[];
+ }
+ if(g.loop.length<2)return g.at;
+ let i=g.loop[g.idx]===g.at?g.idx:g.loop.indexOf(g.at);
+ if(i<0){rejoin(S,g);return g.back.length?g.back.shift():g.at}
+ let n=i+1;
+ if(g.mode==='loop')n%=g.loop.length;
+ else if(g.mode==='bounce'){if(i+g.way<0||i+g.way>=g.loop.length)g.way=-g.way;n=i+g.way}
+ else if(n>=g.loop.length){g.idx=i;return g.at}
+ if(!opts.some(o=>o[0]===g.loop[n]))return g.at; // sealed: wait
+ g.idx=n;return g.loop[n];
+}
 function ghostChoice(S,g){
  const opts=neighbours(S,g.at);
  if(g.slot>=0){
   const wanted=opts.find(o=>o[1]===g.want)||opts.find(o=>o[1]===g.dir);
   return wanted?wanted[0]:g.at;
  }
- if(g.back.length){
-  if(opts.some(o=>o[0]===g.back[0]))return g.back.shift();
-  g.back=[];
- }
- if(g.loop.length<2)return g.at;
- let i=g.loop.indexOf(g.at);
- if(g.loop[g.idx]===g.at)i=g.idx;
- if(i<0){rejoin(S,g);return g.back.length?g.back.shift():g.at}
- const n=(i+1)%g.loop.length;
- if(!opts.some(o=>o[0]===g.loop[n]))return g.at; // sealed: wait
- g.idx=n;return g.loop[n];
+ g.act=decide(S,g);
+ if(g.act==='route')return followRoute(S,g,opts);
+ g.back=[];g.pause=0;
+ if(g.act==='hold'||!opts.length)return g.at;
+ if(g.act==='flee'){const d=distances(S,[S.runner.at]);return opts.reduce((a,o)=>d[o[0]]>d[a]?o[0]:a,g.at)}
+ if(g.act==='chase')return stepTo(S,g,g.at===S.runner.at?S.runner.to:S.runner.at);
+ if(g.act==='cut')return stepTo(S,g,cutTarget(S,g));
+ if(g.act==='ambusher')return stepTo(S,g,g.spot);
+ // Guard: stay within a few steps of the spot and keep moving.
+ const near=distances(S,[g.spot]);
+ if(near[g.at]>3)return stepTo(S,g,g.spot);
+ let around=opts.filter(o=>near[o[0]]<=3);
+ if(around.length>1)around=around.filter(o=>g.dir<0||o[1]!==(g.dir+2)%4);
+ return around.length?around[(S.rand()*around.length)|0][0]:g.at;
 }
 function rejoin(S,g){
  const target=new Set(g.loop), dist=distances(S,[g.at]);
@@ -294,12 +382,13 @@ const pos=m=>[X(m.at)+(X(m.to)-X(m.at))*m.t, Y(m.at)+(Y(m.to)-Y(m.at))*m.t];
 
 function resetPositions(S){
  Object.assign(S.runner,mover(RUNNER_SPAWN));
- S.ghosts.forEach(g=>{Object.assign(g,mover(g.home),{idx:0,back:[],out:0})});
+ S.ghosts.forEach(g=>{Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:0,pause:0,waited:-1,act:'route'})});
  S.fright=0;
 }
+const AUTO=.9;
 function step(S,dt){
  if(S.over)return;
- S.time+=dt;S.hungry+=dt;
+ S.time+=dt;S.hungry+=dt;S.tick++;
  for(const key of ['fright','slowT','speedT','sealT'])S[key]=Math.max(0,S[key]-dt);
  for(const b in S.cool)S.cool[b]=Math.max(0,S.cool[b]-dt);
  if(!S.sealT&&S.sealed.size)S.sealed.clear();
@@ -309,7 +398,10 @@ function step(S,dt){
  for(const g of S.ghosts){
   if(g.out){g.out=Math.max(0,g.out-dt);continue}
   if(g.slot>=0&&g.to!==g.at&&g.want===(g.dir+2)%4)reverse(g);
-  advance(S,g,(S.fright?3.2:4.8)*(S.speedT?1.4:1),dt,()=>ghostChoice(S,g));
+  g.pause=Math.max(0,g.pause-dt);
+  // Ghosts chasing on their own are a little slower than ghosts you steer.
+  const auto=g.slot<0&&(g.act==='chase'||g.act==='cut')?AUTO:1;
+  advance(S,g,(S.fright?3.2:4.8*auto)*(S.speedT?1.4:1),dt,()=>ghostChoice(S,g));
  }
  const [px,py]=pos(r);
  for(const g of S.ghosts){
@@ -317,7 +409,7 @@ function step(S,dt){
   const [gx,gy]=pos(g);
   if(Math.abs(gx-px)+Math.abs(gy-py)>.7)continue;
   if(S.fright){
-   Object.assign(g,mover(g.home),{idx:0,back:[],out:4});S.score-=200;S.events.push('eaten');
+   Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:4,pause:0,waited:-1,act:'route'});S.score-=200;S.events.push('eaten');
   }else{
    S.catches++;S.score+=1000;S.events.push('catch');
    if(S.catches>=3){S.over='win';S.score+=S.pellets.size*10+Math.max(0,Math.round(180-S.time))*5}
@@ -329,8 +421,20 @@ function step(S,dt){
 }
 function setControl(S,i,slot){
  const g=S.ghosts[i];
- g.slot=slot;g.want=-1;g.back=[];
+ g.slot=slot;g.want=-1;g.back=[];g.cmd='';g.pause=0;g.act='route';
  if(slot<0)rejoin(S,g);
+}
+function apply(S,[type,a,b]){
+ if(type==='steer'){const g=S.ghosts.find(g=>g.slot===a);if(!g||g.want===b)return false;g.want=b}
+ else if(type==='control')setControl(S,a,b);
+ else if(type==='cmd'){const g=S.ghosts[a];g.cmd=b;g.back=[];if(b==='return')rejoin(S,g)}
+ else if(type==='boost')return useBoost(S,a,b);
+ return true;
+}
+function act(S,ev){
+ const tick=S.tick, ok=apply(S,ev);
+ if(ok)S.log.push([tick,ev]);
+ return ok;
 }
 function useBoost(S,name,tile){
  if(S.over||S.cool[name])return false;
@@ -357,13 +461,14 @@ const board=$('board'), ctx=board.getContext('2d');
 const T=32;board.width=W*T;board.height=H*T;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store={get(k){try{return localStorage.getItem('reverse-chase-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('reverse-chase-'+k,v)}catch(e){}}};
-const allPlans=MAPS.map(()=>[[],[],[],[]]);
+const allPlans=MAPS.map(()=>[0,1,2,3].map(blankPlan));
 let map=0, plans=allPlans[0];
 MAPS.forEach((m,i)=>$('map').add(new Option(`Map ${i+1}: ${m.name}`,i)));
 let S=newGame(map,plans,'hard'), phase='plan', selected=0, sealing=false, painting=false, last=0, countdown=0;
+let tool='draw', planLeft=30, acc=0, speed=1, rec=null, replayAt=0, replayPaused=false;
 let best=0;try{best=+(store.get('best')||localStorage.getItem('ghost-command-best'))||0}catch(e){}
 const say=t=>$('msg').textContent=t;
-const planHelp=()=>say(`Planning ${GHOSTS[selected].name}: tap or drag on the maze to draw its route, then press Start.`);
+const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: tap or drag on the maze to draw its route.`,wait:`Tap a point on ${GHOSTS[selected].name}'s route to add or remove a 3 second wait.`,spot:`Tap where ${GHOSTS[selected].name} should ambush or guard.`}[tool]);
 
 /* ---------- drawing ---------- */
 function drawGhost(c,x,y,s,color,dir,scared){
@@ -426,11 +531,11 @@ function wallLayer(t){
  }
  wallCache.set(key,cv);return cv;
 }
-function drawLoop(c,t,loop,color,width,offset){
+function drawLoop(c,t,loop,color,width,offset,closed=true){
  if(loop.length<2)return;
  c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.beginPath();
  loop.forEach((k,i)=>c[i?'lineTo':'moveTo']((X(k)+.5)*t+offset,(Y(k)+.5)*t+offset));
- c.closePath();c.stroke();
+ if(closed)c.closePath();c.stroke();
 }
 function glow(c,x,y,r,color,alpha){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');
@@ -468,8 +573,19 @@ function draw(){
   const planned=phase==='plan';
   ctx.globalAlpha=planned?(i===selected?1:.35):.2;
   if(planned&&i===selected&&!calm){ctx.setLineDash([14,8]);ctx.lineDashOffset=-clock*30}
-  drawLoop(ctx,T,g.loop,GHOSTS[i].color,planned&&i===selected?6:3,(i-1.5)*3);
+  drawLoop(ctx,T,g.loop,GHOSTS[i].color,planned&&i===selected?6:3,(i-1.5)*3,g.mode==='loop');
   ctx.setLineDash([]);
+ });
+ S.ghosts.forEach((g,i)=>{
+  const own=phase!=='plan'||i===selected;ctx.globalAlpha=own?1:.45;
+  for(const k of g.waits){
+   const x=(X(k)+.5)*T,y=(Y(k)+.5)*T;ctx.fillStyle='#05060d';ctx.beginPath();ctx.arc(x,y,T*.34,0,7);ctx.fill();
+   ctx.strokeStyle=GHOSTS[i].color;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=GHOSTS[i].color;ctx.fillRect(x-6,y-6,4,12);ctx.fillRect(x+2,y-6,4,12);
+  }
+  if(g.rules.includes('ambusher')||g.rules.includes('guard')){
+   const x=(X(g.spot)+.5)*T+(i%2?5:-5),y=(Y(g.spot)+.5)*T+(i>1?5:-5);
+   ctx.strokeStyle=GHOSTS[i].color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,T*.4,0,7);ctx.moveTo(x-T*.55,y);ctx.lineTo(x-T*.2,y);ctx.moveTo(x+T*.2,y);ctx.lineTo(x+T*.55,y);ctx.moveTo(x,y-T*.55);ctx.lineTo(x,y-T*.2);ctx.moveTo(x,y+T*.2);ctx.lineTo(x,y+T*.55);ctx.stroke();
+  }
  });
  ctx.globalAlpha=1;
  const [px,py]=pos(S.runner), rx=(px+.5)*T, ry=(py+.5)*T;
@@ -477,7 +593,7 @@ function draw(){
  S.ghosts.forEach((g,i)=>{
   const [x,y]=pos(g), trail=trails[i], tx=(x+.5)*T, ty=(y+.5)*T, old=trail[trail.length-1];
   if(phase==='plan'||(old&&Math.hypot(old[0]-tx,old[1]-ty)>T*2))trail.length=0;
-  if(phase==='play'&&!S.over){trail.push([tx,ty]);if(trail.length>18)trail.shift()}
+  if((phase==='play'||phase==='replay'&&!replayPaused)&&!S.over){trail.push([tx,ty]);if(trail.length>18)trail.shift()}
   trail.forEach(([a,b],n)=>{ctx.globalAlpha=n/trail.length*.3;ctx.fillStyle=GHOSTS[i].color;ctx.beginPath();ctx.arc(a,b,T*.06+n*.4,0,7);ctx.fill()});
   ctx.globalAlpha=1;glow(ctx,tx,ty,T*(g.slot>=0?1.6:1.15),GHOSTS[i].color,g.slot>=0?.75:.45);
   if(g.slot>=0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.lineDashOffset=calm?0:-clock*20;ctx.beginPath();ctx.arc(tx,ty,T*.68,0,7);ctx.stroke();ctx.setLineDash([])}
@@ -494,7 +610,7 @@ function draw(){
  cards.forEach((el,i)=>{
   const c=el.querySelector('.mini').getContext('2d'), g=S.ghosts[i], [x,y]=pos(g);
   c.drawImage(wallLayer(8),0,0);
-  drawLoop(c,8,g.loop,GHOSTS[i].color,3,0);
+  drawLoop(c,8,g.loop,GHOSTS[i].color,3,0,g.mode==='loop');
   c.fillStyle=GHOSTS[i].color;c.beginPath();c.arc((x+.5)*8,(y+.5)*8,5,0,7);c.fill();
  });
 }
@@ -502,23 +618,26 @@ function draw(){
 /* ---------- ghost cards ---------- */
 const cards=GHOSTS.map((g,i)=>{
  const el=document.createElement('div');el.className='card panel';el.style.setProperty('--c',g.color);
- el.innerHTML=`<div class="top"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></div><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><button data-a="main"></button><button data-a="undo">Undo point</button>`;
+ el.innerHTML=`<div class="top"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></div><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button data-a="main"></button><button data-a="undo">Undo point</button><div class="cmds">${[['hold','Hold'],['chase','Chase'],['cut','Cut off'],['return','Return']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
  $('cards').append(el);
  drawGhost(el.querySelector('canvas').getContext('2d'),34,34,66,g.color,3,false);
  el.addEventListener('click',e=>{
-  const a=e.target.dataset.a;
+  const a=e.target.dataset.a, cmd=e.target.dataset.cmd;
   if(phase==='plan'){
    selected=i;sealing=false;
-   if(a==='undo')plans[i].pop();
-   if(a==='main')plans[i].length=0;
+   const plan=plans[i];
+   if(a==='undo')plan.points.pop();
+   if(a==='main'){plan.points=[];plan.waits=[]}
    refreshPlans();planHelp();
-  }else toggle(i);
+  }else if(cmd)command(i,cmd);
+  else if(a==='main'||!e.target.closest('button'))toggle(i);
  });
  return el;
 });
 
 /* ---------- control pads: buttons or joystick ---------- */
-function steer(slot,d){const g=S.ghosts.find(g=>g.slot===slot);if(g)g.want=d}
+const live=()=>(phase==='play'||phase==='ready')&&!S.over;
+function steer(slot,d){if(live()||phase==='pause')act(S,['steer',slot,d])}
 ['WASD','Arrow keys'].forEach((keys,s)=>{
  const box=$('slot'+s);
  box.innerHTML=`<small>Control ${s+1} <span class="keys">· ${keys}</span></small>
@@ -566,39 +685,74 @@ function portraits(){
 
 /* ---------- actions ---------- */
 function toggle(i){
- if(phase==='plan'||S.over)return;
+ if(!live()&&phase!=='pause')return;
  const g=S.ghosts[i];
- if(g.slot>=0){setControl(S,i,-1);say(`${GHOSTS[i].name} is heading back to its route.`)}
+ if(g.slot>=0){act(S,['control',i,-1]);say(`${GHOSTS[i].name} is going back to its ${g.rules.length?'rules':'route'}.`)}
  else{
   const used=S.ghosts.map(g=>g.slot), slot=used.includes(0)?used.includes(1)?-1:1:0;
   if(slot<0){say('Both manual controls are in use. Release a ghost first.');return}
-  setControl(S,i,slot);say(`${GHOSTS[i].name} is on control ${slot+1}.`);
+  act(S,['control',i,slot]);say(`${GHOSTS[i].name} is on control ${slot+1}.`);
  }
+ hud();
+}
+function command(i,c){
+ if(!live()&&phase!=='pause')return;
+ const g=S.ghosts[i];
+ if(g.slot>=0){say(`Release ${GHOSTS[i].name} before giving it a command.`);return}
+ const next=g.cmd===c?'':c;act(S,['cmd',i,next]);
+ say(next?`${GHOSTS[i].name}: ${({hold:'holding here',chase:'chasing the runner',cut:'cutting off the escape',return:'back on its route, rules off'})[next]}.`:`${GHOSTS[i].name} is following its rules again.`);
  hud();
 }
 function boost(name){
  if(phase!=='play'||S.over)return;
  if(name==='seal'){if(!S.cool.seal){sealing=true;say('Tap a corridor on the maze to seal that section.')}return}
- if(useBoost(S,name))say(name==='slow'?'Runner slowed.':'Ghosts sped up.');
+ if(act(S,['boost',name]))say(name==='slow'?'Runner slowed.':'Ghosts sped up.');
  hud();
 }
 document.querySelectorAll('[data-boost]').forEach(b=>b.addEventListener('click',()=>boost(b.dataset.boost)));
 function refreshPlans(){S=newGame(map,plans,$('level').value);shown=[null,null];hud()}
+
+/* ---------- route and rule editor ---------- */
+[0,1].forEach(n=>{
+ const sel=$('rule'+n);sel.add(new Option(`Rule ${n+1}: none`,''));
+ for(const [v,name] of Object.entries(RULES))sel.add(new Option(`${n+1}: ${name}`,v));
+ sel.addEventListener('change',()=>{
+  const r=plans[selected].rules;r[n]=sel.value;if(r[1-n]===sel.value)r[1-n]='';
+  refreshPlans();
+  say(['ambusher','guard'].includes(sel.value)?`Choose the Spot tool to set where ${GHOSTS[selected].name} ${sel.value==='guard'?'guards':'waits'}.`:'Rules react first; waiting and guarding happen when nothing else does.');
+ });
+});
+$('mode').addEventListener('change',()=>{plans[selected].mode=$('mode').value;plans[selected].waits=[];refreshPlans()});
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;planHelp();hud()}));
+$('timer').checked=store.get('timer')==='1';
+$('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=30;say($('timer').checked?'Challenge on: the round starts when 30 seconds run out.':'Timer off.')});
 function tileAt(e){
  const r=board.getBoundingClientRect();
  const x=Math.floor((e.clientX-r.left)/r.width*W), y=Math.floor((e.clientY-r.top)/r.height*H);
  return x>=0&&y>=0&&x<W&&y<H?K(x,y):-1;
 }
 function addPoint(k){
- const p=plans[selected];
+ const p=plans[selected].points;
  if(k<0||S.wall[k]||p[p.length-1]===k||p.length>=300)return;
  p.push(k);refreshPlans();
 }
+function tapPlan(k){
+ if(k<0||S.wall[k])return;
+ const plan=plans[selected];
+ if(tool==='spot'){plan.spot=k;refreshPlans();say(`Spot set for ${GHOSTS[selected].name}. It is used by Ambusher and Guard.`)}
+ else if(tool==='wait'){
+  const at=plan.waits.indexOf(k);
+  if(at>=0)plan.waits.splice(at,1);
+  else if(S.ghosts[selected].loop.length>1&&S.ghosts[selected].loop.includes(k))plan.waits.push(k);
+  else{say('Wait points go on the route. Draw the route first, then tap a point on it.');return}
+  refreshPlans();
+ }else addPoint(k);
+}
 board.addEventListener('pointerdown',e=>{
  const k=tileAt(e);
- if(phase==='plan'){painting=true;board.setPointerCapture(e.pointerId);addPoint(k)}
+ if(phase==='plan'){painting=tool==='draw';board.setPointerCapture(e.pointerId);tapPlan(k)}
  else if(sealing&&k>=0){
-  if(useBoost(S,'seal',k)){sealing=false;say('Section sealed for 8 seconds.')}else say('Nothing to seal there. Tap a corridor.');
+  if(act(S,['boost','seal',k])){sealing=false;say('Section sealed for 8 seconds.')}else say('Nothing to seal there. Tap a corridor.');
   hud();
  }
 });
@@ -606,18 +760,37 @@ board.addEventListener('pointermove',e=>{if(painting&&phase==='plan')addPoint(ti
 ['pointerup','pointercancel'].forEach(n=>board.addEventListener(n,()=>painting=false));
 
 function startRound(){
- refreshPlans();phase='ready';countdown=3;sealing=false;sparks=[];pops=[];
+ refreshPlans();rec={map,level:$('level').value,plans:JSON.parse(JSON.stringify(plans))};phase='ready';countdown=3;acc=0;sealing=false;sparks=[];pops=[];
  $('end').hidden=$('intro').hidden=true;
  say('Get ready. Tap a ghost card to take control.');hud();
 }
+function startReplay(){
+ S=newGame(rec.map,rec.plans,rec.level);phase='replay';replayAt=0;acc=0;replayPaused=false;sparks=[];pops=[];shown=[null,null];
+ $('end').hidden=true;say('Replaying your last round.');hud();
+}
 function backToPlan(){
- phase='plan';sealing=false;sparks=[];pops=[];$('end').hidden=$('count').hidden=true;
+ phase='plan';planLeft=30;sealing=false;sparks=[];pops=[];$('end').hidden=$('count').hidden=true;
  refreshPlans();planHelp();
 }
 $('start').addEventListener('click',()=>phase==='plan'?startRound():backToPlan());
 $('again').addEventListener('click',startRound);
+$('watch').addEventListener('click',startReplay);
+$('rrestart').addEventListener('click',startReplay);
+$('rplay').addEventListener('click',()=>{if(S.over){startReplay();return}replayPaused=!replayPaused;hud()});
+$('rexit').addEventListener('click',()=>{
+ // Jump to the end of the recording so the result card matches the real round.
+ while(!S.over)advanceReplay();
+ S.events.length=0;phase='done';$('end').hidden=false;hud();
+});
+document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.speed;hud()}));
+function advanceReplay(){
+ const log=rec.log;
+ while(replayAt<log.length&&log[replayAt][0]===S.tick)apply(S,log[replayAt++][1]);
+ step(S,STEP);
+}
 $('edit').addEventListener('click',backToPlan);
 $('pause').addEventListener('click',()=>{
+ if(phase==='replay'){$('rplay').click();return}
  if(phase==='play'&&!S.over){phase='pause';say('Paused.')}else if(phase==='pause'){phase='play';say('Resumed.')}
  hud();
 });
@@ -648,14 +821,29 @@ function hud(){
  [...$('catches').children].forEach((p,i)=>p.classList.toggle('on',i<S.catches));
  $('catches').setAttribute('aria-label',S.catches+' of 3');
  const planning=phase==='plan';
- $('start').textContent=planning?'Start':'Routes';
+ $('start').textContent=planning?(  $('timer').checked?`Start (${Math.ceil(planLeft)})`:'Start'):'Routes';
+ const replaying=phase==='replay';
+ $('editor').hidden=!planning;$('replaybar').hidden=!replaying;$('boosts').hidden=planning||replaying;
+ const plan=plans[selected];
+ $('editName').textContent=GHOSTS[selected].name;$('editName').style.color=GHOSTS[selected].color;
+ $('mode').value=plan.mode;$('rule0').value=plan.rules[0];$('rule1').value=plan.rules[1];
+ document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
+ document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed===speed));
+ $('rplay').textContent=S.over?'Again':replayPaused?'Play':'Pause';
+ $('scrub').value=rec&&rec.ticks?1000*S.tick/rec.ticks:0;
  $('pause').textContent=phase==='pause'?'Resume':'Pause';
- $('pause').hidden=planning||phase==='ready'||!!S.over;
+ $('pause').hidden=planning||phase==='ready'||replaying||!!S.over;
  $('map').hidden=$('level').hidden=!planning;
  cards.forEach((el,i)=>{
   const g=S.ghosts[i], main=el.querySelector('[data-a=main]');
   el.classList.toggle('sel',planning&&selected===i);el.classList.toggle('on',g.slot>=0);
   const label=planning?'Clear route':g.slot>=0?'Release':'Take control';
+  main.hidden=replaying;
+  const rules=g.rules.map(r=>RULES[r]).join(' → ')||'Route only';
+  const doing=g.slot>=0?'You are steering':g.out?'Returning':g.cmd?({hold:'Holding',chase:'Chasing',cut:'Cutting off',return:'On route'})[g.cmd]:({route:'On route',chase:'Chasing',cut:'Cutting off',ambusher:'In ambush',guard:'Guarding',flee:'Retreating'})[g.act];
+  el.querySelector('.info').textContent=planning||phase==='ready'?rules:doing;
+  const cmds=el.querySelector('.cmds');cmds.hidden=planning||replaying;
+  cmds.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd));
   if(main.textContent!==label)main.textContent=label;
   el.querySelector('[data-a=undo]').hidden=!planning;
  });
@@ -669,6 +857,7 @@ function hud(){
 function shake(){const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')}
 function finish(){
  sealing=false;
+ rec.log=S.log.slice();rec.ticks=S.tick;
  if(S.score>best){best=S.score;store.set('best',best)}
  const win=S.over==='win';
  $('endTitle').textContent=win?'RUNNER CAPTURED':'RUNNER ESCAPED';
@@ -676,22 +865,33 @@ function finish(){
  $('endText').textContent=`Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
  $('end').hidden=false;say(win?'You win!':'The runner got away.');
 }
+// One fixed game step, with its on-screen effects.
+function tick(){
+ const at=m=>{const [x,y]=pos(m);return[(x+.5)*T,(y+.5)*T]};
+ const [rx,ry]=at(S.runner), ghosts=S.ghosts.map(at), out=S.ghosts.map(g=>g.out);
+ if(phase==='replay')advanceReplay();else step(S,STEP);
+ for(const e of S.events.splice(0)){
+  if(e==='catch'){burst(rx,ry,'#b6f23a');pop(rx,ry,'+1000','#4dffd2');shake();say(`Caught! ${S.catches} of 3.`)}
+  else if(e==='power')say('Power cell! Your ghosts are in danger.');
+  else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.')}
+ }
+}
 function frame(now){
  const dt=Math.min((now-last)/1000||0,.05);last=now;
  if(phase!=='pause')effects(dt);
- if(phase==='ready'){
+ if(phase==='plan'&&$('timer').checked&&$('intro').hidden){
+  planLeft-=dt;$('start').textContent=`Start (${Math.max(0,Math.ceil(planLeft))})`;
+  if(planLeft<=0)startRound();
+ }else if(phase==='ready'){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
   if(countdown<=0){phase='play';say('Go! Catch the runner 3 times.');hud()}
  }else if(phase==='play'&&!S.over){
-  const at=m=>{const [x,y]=pos(m);return[(x+.5)*T,(y+.5)*T]};
-  const [rx,ry]=at(S.runner), ghosts=S.ghosts.map(at), out=S.ghosts.map(g=>g.out);
-  step(S,dt);
-  for(const e of S.events.splice(0)){
-   if(e==='catch'){burst(rx,ry,'#b6f23a');pop(rx,ry,'+1000','#4dffd2');shake();say(`Caught! ${S.catches} of 3.`)}
-   else if(e==='power')say('Power cell! Your ghosts are in danger.');
-   else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.')}
-  }
+  for(acc+=dt;acc>=STEP&&!S.over;acc-=STEP)tick();
   if(S.over)finish();
+  hud();
+ }else if(phase==='replay'&&!replayPaused&&!S.over){
+  for(acc+=dt*speed;acc>=STEP&&!S.over;acc-=STEP)tick();
+  if(S.over)say(`Replay finished: ${S.over==='win'?'runner captured':'runner escaped'}.`);
   hud();
  }
  draw();requestAnimationFrame(frame);
