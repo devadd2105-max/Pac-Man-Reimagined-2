@@ -161,7 +161,7 @@ main.planning .stat{display:none}
 </div>
  <div class="overlay" id="intro" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Pick a team, or tap a ghost to set it up yourself.</li><li>Press Play.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
+  <ol><li>Tap Plan my own team, pick a ghost card and drag on the maze to draw its route.</li><li>Press Play.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
   <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
   <p>Control pads can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
@@ -196,22 +196,22 @@ main.planning .stat{display:none}
  <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
  <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
  <button class="choice" data-team="none">Routes only<span>No rules, your paths</span></button>
- <h3>2 · Press Play</h3>
- <small>Optional: tap a ghost card to fine-tune it</small>
+ <h3>2 · Draw routes</h3>
+ <small>Tap a ghost card, then drag on the maze</small>
+ <h3>3 · Press Play</h3>
  <label><input type="checkbox" id="timer"> 30-second challenge</label>
 </div>
 <div class="side panel" id="ghostPanel">
  <h3 id="editName"></h3>
+ <small>Route · drag on the maze</small>
+ <div class="seg"><button data-tool="draw">✏️ Draw</button><button data-tool="wait">⏸ Wait</button><button data-tool="spot">🎯 Spot</button></div>
+ <div class="seg"><button data-mode="loop">Loop</button><button data-mode="bounce">Bounce</button><button data-mode="once">Once</button></div>
+ <div class="pair"><button id="undo">Undo</button><button id="clear">Clear route</button></div>
  <small>Rules · up to 2</small>
  <button class="choice" data-rule="hunter">Hunter<span>Chases when close</span></button>
  <button class="choice" data-rule="ambusher">Ambusher<span>Waits, then strikes</span></button>
  <button class="choice" data-rule="cutter">Cutter<span>Blocks the escape</span></button>
  <button class="choice" data-rule="guard">Guard<span>Defends a spot</span></button>
- <small>Tap the maze to</small>
- <div class="seg"><button data-tool="draw">Draw</button><button data-tool="wait">Wait</button><button data-tool="spot">Spot</button></div>
- <small>Route</small>
- <div class="seg"><button data-mode="loop">Loop</button><button data-mode="bounce">Bounce</button><button data-mode="once">Once</button></div>
- <div class="pair"><button id="undo">Undo</button><button id="clear">Clear route</button></div>
 </div>
 <div class="slot panel" id="slot0"></div>
 <div class="boost" id="boosts">
@@ -383,7 +383,7 @@ function decide(S,g){
   if(r==='guard'&&run[g.spot]<=6+keen)return'chase';
   if(r==='cutter'&&S.ghosts.some(o=>o!==g&&!o.out&&(o.act==='chase'||run[o.at]<=5)))return'cut';
  }
- return g.rules.find(r=>r==='ambusher'||r==='guard')||'route';
+ return g.loop.length>1?'route':g.rules.find(r=>r==='ambusher'||r==='guard')||'route';
 }
 const stepTo=(S,g,k)=>{const p=route(S,g.at,k);return p.length?p[0]:g.at};
 function followRoute(S,g,opts){
@@ -677,6 +677,14 @@ function draw(){
   if(g.slot>=0){ctx.fillStyle='#fff';ctx.font='700 15px '+'"Outfit",system-ui';ctx.textAlign='center';ctx.fillText('P'+(g.slot+1),tx,ty<T*2?ty+T*1.15:ty-T*.78)}
   ctx.globalAlpha=1;
  });
+ if(phase==='plan'&&tool==='draw'&&!plans[selected].points.length){
+  const text=`✏️ Drag here to draw ${GHOSTS[selected].name}'s route`, y=board.height*.62;
+  ctx.font='700 30px "Outfit",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(text).width+44;
+  ctx.fillStyle='#0a0c1ae6';ctx.beginPath();ctx.roundRect((board.width-w)/2,y-28,w,56,28);ctx.fill();
+  ctx.strokeStyle=GHOSTS[selected].color;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(text,board.width/2,y+2);ctx.textBaseline='alphabetic';
+ }
  for(const p of sparks){ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillStyle=p.color;ctx.fillRect(p.x-3,p.y-3,6,6)}
  ctx.textAlign='center';ctx.font='700 30px "Outfit",system-ui';
  for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*2);ctx.lineWidth=5;ctx.strokeStyle='#05060d';ctx.strokeText(p.text,p.x,p.y);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}
@@ -791,7 +799,7 @@ const TEAMS={
  none:[['',''],['',''],['',''],['','']]};
 function useTeam(name){plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans()}
 const teamNow=()=>Object.keys(TEAMS).find(n=>TEAMS[n].every((r,i)=>r.join()===plans[i].rules.join()));
-document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{useTeam(b.dataset.team);say('Team ready. Press Play, or tap a ghost card to change it.')}));
+document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{useTeam(b.dataset.team);say(`Team ready. Now drag on the maze to draw ${GHOSTS[selected].name}'s route, or press Play.`)}));
 document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{
  const v=b.dataset.rule, r=plans[selected].rules.filter(Boolean);
  const next=r.includes(v)?r.filter(x=>x!==v):r.length<2?[...r,v]:[r[0],v];
@@ -800,8 +808,13 @@ document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',(
 }));
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{plans[selected].mode=b.dataset.mode;plans[selected].waits=[];refreshPlans()}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;planHelp();hud()}));
-$('undo').addEventListener('click',()=>{plans[selected].points.pop();refreshPlans()});
-$('clear').addEventListener('click',()=>{plans[selected].points=[];plans[selected].waits=[];refreshPlans()});
+$('undo').addEventListener('click',()=>{
+ const pl=plans[selected], strokes=pl.strokes||[];let from=strokes.pop();
+ while(from!==undefined&&from>=pl.points.length&&strokes.length)from=strokes.pop();
+ pl.points.length=from!==undefined&&from<pl.points.length?from:Math.max(0,pl.points.length-1);
+ refreshPlans();
+});
+$('clear').addEventListener('click',()=>{plans[selected].strokes=[];plans[selected].points=[];plans[selected].waits=[];refreshPlans()});
 $('timer').checked=store.get('timer')==='1';
 $('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=30;hud();say($('timer').checked?'Challenge on: the round starts when 30 seconds run out.':'Timer off.')});
 function tileAt(e){
@@ -828,7 +841,7 @@ function tapPlan(k){
 }
 board.addEventListener('pointerdown',e=>{
  const k=tileAt(e);
- if(phase==='plan'){painting=tool==='draw';board.setPointerCapture(e.pointerId);tapPlan(k)}
+ if(phase==='plan'){painting=tool==='draw';if(painting){const pl=plans[selected];(pl.strokes||(pl.strokes=[])).push(pl.points.length)}board.setPointerCapture(e.pointerId);tapPlan(k)}
  else if(sealing&&k>=0){
   if(act(S,['boost','seal',k])){sealing=false;say('Section sealed for 8 seconds.')}else say('Nothing to seal there. Tap a corridor.');
   hud();
@@ -899,7 +912,7 @@ function hud(){
  [...$('catches').children].forEach((p,i)=>p.classList.toggle('on',i<S.catches));
  $('catches').setAttribute('aria-label',S.catches+' of 3');
  const planning=phase==='plan';
- $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):'Edit team';
+ $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):'Edit routes';
  document.querySelector('main').classList.toggle('planning',planning);
  const replaying=phase==='replay';
  $('teamPanel').hidden=$('ghostPanel').hidden=!planning;$('slot0').hidden=$('slot1').hidden=planning;
