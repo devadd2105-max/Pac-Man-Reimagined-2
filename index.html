@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#070917">
 <title>Reverse Chase</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&display=swap">
 <style>
-:root{--font:"Chakra Petch",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#4dffd2;--violet:#a47dff}
+:root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#4dffd2;--violet:#a47dff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;color:#eaf0ff;font:500 14px/1.35 var(--font);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
@@ -97,10 +97,76 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
 }
 @media(max-width:720px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "board board" "msg msg" "pad0 pad1" "boost boost" "cards cards"}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{width:100%}.overlay{position:fixed;z-index:5}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+
+/* Clean theme */
+:root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#ffffff14}
+body{background:radial-gradient(ellipse at 50% -20%,#2a2f66 0,transparent 60%),#0a0c1a fixed}
+body::before{display:none}
+.panel{background:#141833e6;border-color:var(--line);border-radius:20px;box-shadow:0 10px 30px #00000052}
+button,select{background:#232850;border-color:#ffffff17;border-radius:12px;box-shadow:none;font-weight:600}
+button.primary{background:linear-gradient(135deg,#5b7cff,#a06bff);border:0;box-shadow:0 6px 20px #6f6bff66}
+h1{cursor:pointer;font-weight:800;letter-spacing:.08em;filter:none}
+#board{border:0;border-radius:18px;box-shadow:0 0 0 1px #ffffff1f,0 18px 50px #00000080}
+.overlay{border-radius:18px}
+.card{border-top-width:1px;border-radius:18px}
+.card.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 8px 24px #0006}
+.card .top{margin:0}
+.card .info{color:#b9c0ea;font-size:12px}
+.card button{margin-top:6px}
+.card .main{width:100%;padding:9px 4px;background:color-mix(in srgb,var(--c) 24%,#232850);border-color:var(--c)}
+.card .cmds{margin-top:5px;grid-template-columns:1fr 1fr;gap:5px}
+.card .cmds button{margin:0;padding:7px 0;font-size:12px;border-radius:10px}
+.slot{border-color:var(--line)}
+.side{display:flex;flex-direction:column;gap:8px;padding:12px;min-width:0}
+#teamPanel{grid-area:pad0}#ghostPanel{grid-area:pad1}
+.side h3{margin:0;font-size:15px}
+.side small{color:#929bcc;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.choice{display:block;width:100%;text-align:left;padding:8px 10px;line-height:1.2;position:relative}
+.choice span{display:block;font-weight:500;font-size:11.5px;color:#a9b1de;margin-top:2px}
+.choice[aria-pressed=true]{background:color-mix(in srgb,var(--c,#7c6bff) 30%,#232850);border-color:var(--c,#8f7bff)}
+.choice[data-order]::after{content:attr(data-order);position:absolute;right:8px;top:8px;width:18px;height:18px;border-radius:50%;background:var(--c);color:#0a0c1a;font-size:11px;display:grid;place-items:center}
+.side .seg{max-width:none;flex:none;border-color:#ffffff17;border-radius:12px}
+.side .seg button{padding:8px 2px;font-size:12px}
+.pair{display:flex;gap:6px}.pair button{flex:1;padding:7px 4px;font-size:12px}
+.side label{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:auto}
+.side input{width:20px;height:20px;accent-color:#8f7bff}
+#title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#2b2f74 0,#0a0c1a 70%)}
+#title h2{margin:0;font-size:clamp(38px,8vw,84px);font-weight:800;letter-spacing:.06em;line-height:1;background:linear-gradient(90deg,#4dffd2,#4cc3ff 45%,#d08bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title p{margin:0;color:#c3caf2;font-size:clamp(15px,2.2vw,20px)}
+#title canvas{width:min(420px,86vw)}
+#title button{width:min(320px,84vw);padding:14px;font-size:18px;border-radius:16px}
+#title .link{background:none;border:0;font-size:14px;color:#a9b1de;padding:6px}
+#intro{position:fixed;z-index:30}
+main.planning .stat{display:none}
+@media(orientation:landscape) and (min-width:900px){
+ main{grid-template-columns:200px minmax(0,1fr) 200px;grid-template-areas:"head head head" "pad0 board pad1" "pad0 msg pad1" "pad0 cards pad1" "pad0 boost pad1";align-items:start}
+ .stage{max-width:max(480px,calc((100vh - 312px)*31/17));max-width:max(480px,calc((100dvh - 312px)*31/17))}
+ header{grid-area:head}
+ .slot,.side{align-self:stretch}
+ .slot{justify-content:center;gap:12px}.portrait{margin:0}
+ .card{display:block}.card .top{flex-direction:row;justify-content:center;margin:0 0 2px}.card button{margin:6px 0 0}
+ .card [data-a=undo]{display:none}
+ .boost.bar2{align-self:start}
+}
 </style>
 </head>
 <body>
-<main>
+<div id="title">
+ <h2>REVERSE<br>CHASE</h2>
+ <p>You are the ghosts. Catch the runner 3 times.</p>
+ <canvas id="parade" width="840" height="220"></canvas>
+ <button class="primary" id="quick">▶ Quick play</button>
+ <button id="custom">Plan my own team</button>
+ <button class="link" id="how">How to play</button>
+</div>
+ <div class="overlay" id="intro" hidden><div class="panel">
+  <h2>YOU ARE THE GHOSTS</h2>
+  <ol><li>Pick a team, or tap a ghost to set it up yourself.</li><li>Press Play.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
+  <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
+  <p>Control pads can use buttons or a joystick.</p>
+  <button class="primary" id="gotit">Got it</button>
+ </div></div>
+<main class="planning">
 <header class="panel">
  <h1>REVERSE CHASE</h1>
  <div class="stat">Score<b id="score">0</b></div>
@@ -116,13 +182,6 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
 </header>
 <div class="stage" id="stage">
  <canvas id="board" aria-label="Maze"></canvas>
- <div class="overlay" id="intro" hidden><div class="panel">
-  <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Pick a ghost card, then draw its route on the maze.</li><li>Give it up to two rules. Spot sets where it ambushes or guards.</li><li>Press Start. Steer up to two ghosts, or give quick commands.</li><li>Catch the runner 3 times before it gets away.</li></ol>
-  <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
-  <p>Each control pad can use buttons or a joystick.</p>
-  <button class="primary" id="gotit">Got it</button>
- </div></div>
  <div class="overlay" id="count" hidden></div>
  <div class="overlay" id="end" hidden><div class="panel">
   <h2 id="endTitle"></h2><p id="endText"></p>
@@ -131,15 +190,30 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
 </div>
 <div id="msg" role="status"></div>
 <div class="row" id="cards"></div>
-<div class="slot panel" id="slot0"></div>
-<div class="boost bar2" id="editor">
- <b id="editName"></b>
- <select id="mode" aria-label="Route type"><option value="loop">Loop</option><option value="bounce">Back and forth</option><option value="once">Run once</option></select>
- <div class="seg" role="group" aria-label="Tap tool"><button data-tool="draw">Draw</button><button data-tool="wait">Wait 3s</button><button data-tool="spot">Spot</button></div>
- <select id="rule0" aria-label="First rule"></select>
- <select id="rule1" aria-label="Second rule"></select>
- <label><input type="checkbox" id="timer"> 30s timer</label>
+<div class="side panel" id="teamPanel">
+ <h3>1 · Pick a team</h3>
+ <button class="choice" data-team="balanced">Balanced<span>A bit of everything</span></button>
+ <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
+ <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
+ <button class="choice" data-team="none">Routes only<span>No rules, your paths</span></button>
+ <h3>2 · Press Play</h3>
+ <small>Optional: tap a ghost card to fine-tune it</small>
+ <label><input type="checkbox" id="timer"> 30-second challenge</label>
 </div>
+<div class="side panel" id="ghostPanel">
+ <h3 id="editName"></h3>
+ <small>Rules · up to 2</small>
+ <button class="choice" data-rule="hunter">Hunter<span>Chases when close</span></button>
+ <button class="choice" data-rule="ambusher">Ambusher<span>Waits, then strikes</span></button>
+ <button class="choice" data-rule="cutter">Cutter<span>Blocks the escape</span></button>
+ <button class="choice" data-rule="guard">Guard<span>Defends a spot</span></button>
+ <small>Tap the maze to</small>
+ <div class="seg"><button data-tool="draw">Draw</button><button data-tool="wait">Wait</button><button data-tool="spot">Spot</button></div>
+ <small>Route</small>
+ <div class="seg"><button data-mode="loop">Loop</button><button data-mode="bounce">Bounce</button><button data-mode="once">Once</button></div>
+ <div class="pair"><button id="undo">Undo</button><button id="clear">Clear route</button></div>
+</div>
+<div class="slot panel" id="slot0"></div>
 <div class="boost" id="boosts">
  <button data-boost="slow"><span class="cool"></span>🐌 Slow runner · −300 <span class="keys">Z</span></button>
  <button data-boost="speed"><span class="cool"></span>⚡ Speed ghosts · −300 <span class="keys">X</span></button>
@@ -516,18 +590,18 @@ function wallLayer(t){
  };
  const bg=c.createRadialGradient(cv.width/2,cv.height/2,0,cv.width/2,cv.height/2,cv.width*.6);
  bg.addColorStop(0,'#10163a');bg.addColorStop(1,'#050612');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
- c.strokeStyle='#ffffff09';c.lineWidth=1;
+ c.strokeStyle='#ffffff04';c.lineWidth=1;
  for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*t,0);c.lineTo(x*t,cv.height);c.stroke()}
  for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*t);c.lineTo(cv.width,y*t);c.stroke()}
  c.shadowColor=color;c.shadowBlur=t*.55;shape(.12,color);c.shadowBlur=0;
  shape(.2,'#0b0f24');
  c.globalAlpha=.2;shape(.2,color);
- c.globalAlpha=.65;c.fillStyle=color;
+ c.globalAlpha=.22;c.fillStyle=color;
  for(let k=0;k<W*H;k++)if(S.wall[k]){
   const x=X(k),y=Y(k),cx=(x+.5)*t,cy=(y+.5)*t;
   if(x+1<W&&S.wall[K(x+1,y)])c.fillRect(cx,cy-t*.025,t,t*.05);
   else if(y+1<H&&S.wall[K(x,y+1)])c.fillRect(cx-t*.025,cy,t*.05,t);
-  if((x*7+y*3)%5===0){c.beginPath();c.arc(cx,cy,t*.09,0,7);c.fill()}
+  if((x*7+y*3)%23===0){c.beginPath();c.arc(cx,cy,t*.09,0,7);c.fill()}
  }
  wallCache.set(key,cv);return cv;
 }
@@ -600,11 +674,11 @@ function draw(){
   ctx.globalAlpha=g.out?.3:1;
   const bob=calm?0:Math.sin(clock*6+i*1.7)*1.8;
   drawGhost(ctx,tx,ty+bob,T*1.3,GHOSTS[i].color,g.dir,S.fright>0);
-  if(g.slot>=0){ctx.fillStyle='#fff';ctx.font='700 15px '+'"Chakra Petch",system-ui';ctx.textAlign='center';ctx.fillText('P'+(g.slot+1),tx,ty<T*2?ty+T*1.15:ty-T*.78)}
+  if(g.slot>=0){ctx.fillStyle='#fff';ctx.font='700 15px '+'"Outfit",system-ui';ctx.textAlign='center';ctx.fillText('P'+(g.slot+1),tx,ty<T*2?ty+T*1.15:ty-T*.78)}
   ctx.globalAlpha=1;
  });
  for(const p of sparks){ctx.globalAlpha=Math.min(1,p.life*2);ctx.fillStyle=p.color;ctx.fillRect(p.x-3,p.y-3,6,6)}
- ctx.textAlign='center';ctx.font='700 30px "Chakra Petch",system-ui';
+ ctx.textAlign='center';ctx.font='700 30px "Outfit",system-ui';
  for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*2);ctx.lineWidth=5;ctx.strokeStyle='#05060d';ctx.strokeText(p.text,p.x,p.y);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}
  ctx.globalAlpha=1;
  cards.forEach((el,i)=>{
@@ -618,17 +692,14 @@ function draw(){
 /* ---------- ghost cards ---------- */
 const cards=GHOSTS.map((g,i)=>{
  const el=document.createElement('div');el.className='card panel';el.style.setProperty('--c',g.color);
- el.innerHTML=`<div class="top"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></div><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button data-a="main"></button><button data-a="undo">Undo point</button><div class="cmds">${[['hold','Hold'],['chase','Chase'],['cut','Cut off'],['return','Return']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
+ el.innerHTML=`<div class="top"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></div><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button class="main" data-a="main"></button><div class="cmds">${[['chase','Chase'],['cut','Cut off'],['hold','Hold'],['return','Route']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
  $('cards').append(el);
  drawGhost(el.querySelector('canvas').getContext('2d'),34,34,66,g.color,3,false);
  el.addEventListener('click',e=>{
   const a=e.target.dataset.a, cmd=e.target.dataset.cmd;
   if(phase==='plan'){
    selected=i;sealing=false;
-   const plan=plans[i];
-   if(a==='undo')plan.points.pop();
-   if(a==='main'){plan.points=[];plan.waits=[]}
-   refreshPlans();planHelp();
+   hud();planHelp();
   }else if(cmd)command(i,cmd);
   else if(a==='main'||!e.target.closest('button'))toggle(i);
  });
@@ -712,20 +783,27 @@ function boost(name){
 document.querySelectorAll('[data-boost]').forEach(b=>b.addEventListener('click',()=>boost(b.dataset.boost)));
 function refreshPlans(){S=newGame(map,plans,$('level').value);shown=[null,null];hud()}
 
-/* ---------- route and rule editor ---------- */
-[0,1].forEach(n=>{
- const sel=$('rule'+n);sel.add(new Option(`Rule ${n+1}: none`,''));
- for(const [v,name] of Object.entries(RULES))sel.add(new Option(`${n+1}: ${name}`,v));
- sel.addEventListener('change',()=>{
-  const r=plans[selected].rules;r[n]=sel.value;if(r[1-n]===sel.value)r[1-n]='';
-  refreshPlans();
-  say(['ambusher','guard'].includes(sel.value)?`Choose the Spot tool to set where ${GHOSTS[selected].name} ${sel.value==='guard'?'guards':'waits'}.`:'Rules react first; waiting and guarding happen when nothing else does.');
- });
-});
-$('mode').addEventListener('change',()=>{plans[selected].mode=$('mode').value;plans[selected].waits=[];refreshPlans()});
+/* ---------- team presets and ghost settings ---------- */
+const TEAMS={
+ balanced:[['hunter','guard'],['ambusher','cutter'],['cutter','hunter'],['guard','hunter']],
+ attack:[['hunter','cutter'],['hunter','cutter'],['hunter','cutter'],['cutter','hunter']],
+ defend:[['guard',''],['ambusher','hunter'],['guard',''],['ambusher','hunter']],
+ none:[['',''],['',''],['',''],['','']]};
+function useTeam(name){plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans()}
+const teamNow=()=>Object.keys(TEAMS).find(n=>TEAMS[n].every((r,i)=>r.join()===plans[i].rules.join()));
+document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{useTeam(b.dataset.team);say('Team ready. Press Play, or tap a ghost card to change it.')}));
+document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{
+ const v=b.dataset.rule, r=plans[selected].rules.filter(Boolean);
+ const next=r.includes(v)?r.filter(x=>x!==v):r.length<2?[...r,v]:[r[0],v];
+ plans[selected].rules=[next[0]||'',next[1]||''];refreshPlans();
+ say(next.includes(v)&&(v==='guard'||v==='ambusher')?`Tap “Spot”, then the maze, to choose where ${GHOSTS[selected].name} ${v==='guard'?'guards':'waits'}.`:'Number 1 is tried first.');
+}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{plans[selected].mode=b.dataset.mode;plans[selected].waits=[];refreshPlans()}));
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;planHelp();hud()}));
+$('undo').addEventListener('click',()=>{plans[selected].points.pop();refreshPlans()});
+$('clear').addEventListener('click',()=>{plans[selected].points=[];plans[selected].waits=[];refreshPlans()});
 $('timer').checked=store.get('timer')==='1';
-$('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=30;say($('timer').checked?'Challenge on: the round starts when 30 seconds run out.':'Timer off.')});
+$('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=30;hud();say($('timer').checked?'Challenge on: the round starts when 30 seconds run out.':'Timer off.')});
 function tileAt(e){
  const r=board.getBoundingClientRect();
  const x=Math.floor((e.clientX-r.left)/r.width*W), y=Math.floor((e.clientY-r.top)/r.height*H);
@@ -821,12 +899,17 @@ function hud(){
  [...$('catches').children].forEach((p,i)=>p.classList.toggle('on',i<S.catches));
  $('catches').setAttribute('aria-label',S.catches+' of 3');
  const planning=phase==='plan';
- $('start').textContent=planning?(  $('timer').checked?`Start (${Math.ceil(planLeft)})`:'Start'):'Routes';
+ $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):'Edit team';
+ document.querySelector('main').classList.toggle('planning',planning);
  const replaying=phase==='replay';
- $('editor').hidden=!planning;$('replaybar').hidden=!replaying;$('boosts').hidden=planning||replaying;
+ $('teamPanel').hidden=$('ghostPanel').hidden=!planning;$('slot0').hidden=$('slot1').hidden=planning;
+ $('replaybar').hidden=!replaying;$('boosts').hidden=planning||replaying;
  const plan=plans[selected];
  $('editName').textContent=GHOSTS[selected].name;$('editName').style.color=GHOSTS[selected].color;
- $('mode').value=plan.mode;$('rule0').value=plan.rules[0];$('rule1').value=plan.rules[1];
+ $('ghostPanel').style.setProperty('--c',GHOSTS[selected].color);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===plan.mode));
+ document.querySelectorAll('[data-rule]').forEach(b=>{const at=plan.rules.indexOf(b.dataset.rule);b.setAttribute('aria-pressed',at>=0);if(at>=0)b.dataset.order=at+1;else delete b.dataset.order});
+ document.querySelectorAll('[data-team]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.team===teamNow()));
  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
  document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed===speed));
  $('rplay').textContent=S.over?'Again':replayPaused?'Play':'Pause';
@@ -837,15 +920,14 @@ function hud(){
  cards.forEach((el,i)=>{
   const g=S.ghosts[i], main=el.querySelector('[data-a=main]');
   el.classList.toggle('sel',planning&&selected===i);el.classList.toggle('on',g.slot>=0);
-  const label=planning?'Clear route':g.slot>=0?'Release':'Take control';
-  main.hidden=replaying;
+  const label=g.slot>=0?'Release':'🎮 Steer';
+  main.hidden=planning||replaying;el.querySelector('.mini').hidden=!planning;
   const rules=g.rules.map(r=>RULES[r]).join(' → ')||'Route only';
   const doing=g.slot>=0?'You are steering':g.out?'Returning':g.cmd?({hold:'Holding',chase:'Chasing',cut:'Cutting off',return:'On route'})[g.cmd]:({route:'On route',chase:'Chasing',cut:'Cutting off',ambusher:'In ambush',guard:'Guarding',flee:'Retreating'})[g.act];
   el.querySelector('.info').textContent=planning||phase==='ready'?rules:doing;
   const cmds=el.querySelector('.cmds');cmds.hidden=planning||replaying;
   cmds.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd));
   if(main.textContent!==label)main.textContent=label;
-  el.querySelector('[data-a=undo]').hidden=!planning;
  });
  document.querySelectorAll('[data-boost]').forEach(b=>{
   const n=b.dataset.boost, left=S.cool[n];
@@ -879,8 +961,9 @@ function tick(){
 function frame(now){
  const dt=Math.min((now-last)/1000||0,.05);last=now;
  if(phase!=='pause')effects(dt);
- if(phase==='plan'&&$('timer').checked&&$('intro').hidden){
-  planLeft-=dt;$('start').textContent=`Start (${Math.max(0,Math.ceil(planLeft))})`;
+ if(!$('title').hidden)titleArt();
+ if(phase==='plan'&&$('timer').checked&&$('intro').hidden&&$('title').hidden){
+  planLeft-=dt;$('start').textContent=`▶ Play (${Math.max(0,Math.ceil(planLeft))})`;
   if(planLeft<=0)startRound();
  }else if(phase==='ready'){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
@@ -896,7 +979,18 @@ function frame(now){
  }
  draw();requestAnimationFrame(frame);
 }
-if(!store.get('seen'))$('intro').hidden=false;
+const parade=$('parade').getContext('2d');
+function titleArt(){
+ parade.clearRect(0,0,840,220);
+ GHOSTS.forEach((g,i)=>{const x=90+i*140,y=110+(calm?0:Math.sin(clock*3+i)*14);glow(parade,x,y,90,g.color,.45);drawGhost(parade,x,y,120,g.color,3,false)});
+ glow(parade,730,120,80,'#b6f23a',.45);drawRunner(parade,730,120,100,3,clock);
+}
+function openTitle(){if(phase!=='plan')backToPlan();$('title').hidden=false}
+document.querySelector('h1').addEventListener('click',openTitle);
+$('custom').addEventListener('click',()=>{$('title').hidden=true;hud();planHelp()});
+$('how').addEventListener('click',()=>$('intro').hidden=false);
+// Quick play: ready-made team against the easier runner.
+$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('balanced');startRound()});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>
