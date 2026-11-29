@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#070917">
+<meta name="theme-color" content="#05070d">
 <title>Reverse Chase</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&display=swap">
 <style>
-:root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#4dffd2;--violet:#a47dff}
+:root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#39ff14;--violet:#a47dff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;color:#eaf0ff;font:500 14px/1.35 var(--font);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
@@ -19,11 +19,11 @@ main{max-width:1400px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-righ
  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"head head head" "board board board" "msg msg msg" "cards cards cards" "pad0 boost pad1"}
 .panel{background:linear-gradient(160deg,#171d40d9,#0b0e22e6);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 #ffffff12,0 8px 22px #00000059}
 header{grid-area:head;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 12px}
-h1{margin:0 auto 0 0;font-size:21px;line-height:1;letter-spacing:.14em;background:linear-gradient(90deg,var(--mint),#4cc3ff 45%,#d08bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px #4cc3ff80)}
+h1{margin:0 auto 0 0;font-size:21px;line-height:1;letter-spacing:.14em;background:linear-gradient(90deg,var(--mint),#1fb4ff 45%,#39ff14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px #1fb4ff80)}
 .stat{min-width:62px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8e99cc}
 .stat b{display:block;font-size:17px;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .bar{display:block;height:3px;border-radius:3px;background:#ffffff1c;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mint),#4cc3ff);transform-origin:left}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mint),#1fb4ff);transform-origin:left}
 .pips{display:flex;gap:5px;height:20px;align-items:center}
 .pips i{width:13px;height:13px;transform:rotate(45deg);border:2px solid #6b74a8;border-radius:3px}
 .pips i.on{border-color:var(--mint);background:var(--mint);box-shadow:0 0 10px var(--mint)}
@@ -131,7 +131,7 @@ h1{cursor:pointer;font-weight:800;letter-spacing:.08em;filter:none}
 .side label{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:auto}
 .side input{width:20px;height:20px;accent-color:#8f7bff}
 #title{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#2b2f74 0,#0a0c1a 70%)}
-#title h2{margin:0;font-size:clamp(38px,8vw,84px);font-weight:800;letter-spacing:.06em;line-height:1;background:linear-gradient(90deg,#4dffd2,#4cc3ff 45%,#d08bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#title h2{margin:0;font-size:clamp(38px,8vw,84px);font-weight:800;letter-spacing:.06em;line-height:1;background:linear-gradient(90deg,#39ff14,#1fb4ff 45%,#39ff14);-webkit-background-clip:text;background-clip:text;color:transparent}
 #title p{margin:0;color:#c3caf2;font-size:clamp(15px,2.2vw,20px)}
 #title canvas{width:min(420px,86vw)}
 #title button{width:min(320px,84vw);padding:14px;font-size:18px;border-radius:16px}
@@ -148,6 +148,33 @@ main.planning .stat{display:none}
  .card [data-a=undo]{display:none}
  .boost.bar2{align-self:start}
 }
+
+/* Neon blue, black and neon green */
+:root{--blue:#1f75ff;--green:#39ff14;--ink:#eaf6ff;--line:#1f75ff47;--violet:#39ff14;--mint:#39ff14}
+body{color:var(--ink);background:radial-gradient(ellipse at 50% -20%,#0b2152 0,transparent 55%),#05070d fixed}
+.panel{background:#0c1224f2;border-color:var(--line)}
+button,select{background:#111a33;border-color:#1f75ff73;color:var(--ink)}
+button.primary,button[data-m][aria-pressed=true],.seg button[aria-pressed=true],.boost.bar2 .seg button[aria-pressed=true]{background:var(--green);color:#031200}
+button.primary{box-shadow:0 0 20px #39ff1466}
+.seg,.side .seg{border-color:#1f75ff73}
+#board{box-shadow:0 0 0 2px var(--blue),0 0 30px #1f75ff80}
+h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+#title{background:radial-gradient(ellipse at 50% 30%,#0b2152 0,#05070d 68%)}
+.choice[aria-pressed=true]{background:#39ff1422;border-color:var(--green);box-shadow:inset 0 0 14px #39ff1433}
+.choice[data-order]::after{background:var(--green);color:#031200}
+[data-team] span,.choice span,#title p,.overlay p,.overlay ol{color:#a9c2ee}
+.side small,.slot small,.stat,#msg,.card .info,.keys,#title .link{color:#86a4da}
+.side h3,#editName{color:var(--ink)}
+.side input,#scrub,.boost.bar2 input[type=checkbox]{accent-color:var(--green)}
+.pad button{color:var(--blue);border-color:var(--blue)}
+.pad button:active,.pad button.hit{background:var(--green);color:#031200;box-shadow:0 0 18px var(--green)}
+.stick{border-color:var(--blue);background:radial-gradient(circle,#0e2150 0,#060b1a 62%,#0a1736 100%);box-shadow:inset 0 0 24px #000,0 0 18px #1f75ff80}
+.stick i{color:#5c9bff}
+.knob{background:radial-gradient(circle at 35% 30%,#d9ffd0,#39ff14 45%,#138a00);box-shadow:0 8px 14px #000000a6,0 0 16px #39ff1488}
+.boost button:not(.primary){border-color:var(--blue)}
+[data-boost]:not(:disabled){border-color:var(--green);color:var(--green)}
+.boost.bar2 .seg button[aria-pressed=false],.seg button[aria-pressed=false]{color:#86a4da;background:transparent}
+.bar i{background:linear-gradient(90deg,var(--blue),var(--green))}
 </style>
 </head>
 <body>
@@ -235,9 +262,9 @@ const DIRS=[[0,-1],[-1,0],[0,1],[1,0]]; // up, left, down, right
 const K=(x,y)=>y*W+x, X=k=>k%W, Y=k=>(k/W)|0;
 const GHOSTS=[
  {name:'Ember',color:'#ff9f2e',spawn:K(13,1)},
- {name:'Frost',color:'#4cc3ff',spawn:K(17,1)},
+ {name:'Frost',color:'#eaf6ff',spawn:K(17,1)},
  {name:'Blaze',color:'#ff4438',spawn:K(1,1)},
- {name:'Mint',color:'#4dffd2',spawn:K(29,1)}];
+ {name:'Mint',color:'#ff3db0',spawn:K(29,1)}];
 const RUNNER_SPAWN=K(15,15);
 const BOOSTS={slow:{cost:300,time:5},speed:{cost:300,time:5},seal:{cost:500,time:8}};
 
@@ -245,12 +272,12 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 // Carve the left half, mirror it, then remove dead ends so nobody gets stuck.
 const MAPS=[
- {name:'Classic Grid',seed:2026,loops:.18,across:.5,wall:'#5b7cff'},
- {name:'Long Halls',seed:41,loops:.12,across:.85,wall:'#2fe0b0'},
- {name:'Tower Blocks',seed:97,loops:.15,across:.15,wall:'#b57bff'},
- {name:'Open Plaza',seed:314,loops:.22,across:.5,wall:'#ffab4a',plaza:true},
- {name:'Ring Roads',seed:555,loops:.5,across:.55,wall:'#3fd0ff'},
- {name:'Tight Corners',seed:8080,loops:0,across:.5,wall:'#ff5c8a'}];
+ {name:'Classic Grid',seed:2026,loops:.18,across:.5,wall:'#1f75ff'},
+ {name:'Long Halls',seed:41,loops:.12,across:.85,wall:'#1f75ff'},
+ {name:'Tower Blocks',seed:97,loops:.15,across:.15,wall:'#1f75ff'},
+ {name:'Open Plaza',seed:314,loops:.22,across:.5,wall:'#1f75ff',plaza:true},
+ {name:'Ring Roads',seed:555,loops:.5,across:.55,wall:'#1f75ff'},
+ {name:'Tight Corners',seed:8080,loops:0,across:.5,wall:'#1f75ff'}];
 function makeMaze(map){
  const {seed,loops,across,plaza}=map, r=rng(seed), wall=new Uint8Array(W*H).fill(1);
  const open=(x,y)=>{wall[K(x,y)]=0;wall[K(W-1-x,y)]=0};
@@ -546,7 +573,7 @@ const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: tap or drag on 
 
 /* ---------- drawing ---------- */
 function drawGhost(c,x,y,s,color,dir,scared){
- const r=s*.4, body=scared?'#4a55d6':color;
+ const r=s*.4, body=scared?'#5d6585':color;
  const shade=c.createLinearGradient(x-r,y-r,x+r,y+r);
  shade.addColorStop(0,'#ffffff');shade.addColorStop(.35,body);shade.addColorStop(1,body);
  c.fillStyle=shade;
@@ -589,12 +616,12 @@ function wallLayer(t){
   }
  };
  const bg=c.createRadialGradient(cv.width/2,cv.height/2,0,cv.width/2,cv.height/2,cv.width*.6);
- bg.addColorStop(0,'#10163a');bg.addColorStop(1,'#050612');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
+ bg.addColorStop(0,'#08101f');bg.addColorStop(1,'#020308');c.fillStyle=bg;c.fillRect(0,0,cv.width,cv.height);
  c.strokeStyle='#ffffff04';c.lineWidth=1;
  for(let x=0;x<=W;x++){c.beginPath();c.moveTo(x*t,0);c.lineTo(x*t,cv.height);c.stroke()}
  for(let y=0;y<=H;y++){c.beginPath();c.moveTo(0,y*t);c.lineTo(cv.width,y*t);c.stroke()}
  c.shadowColor=color;c.shadowBlur=t*.55;shape(.12,color);c.shadowBlur=0;
- shape(.2,'#0b0f24');
+ shape(.2,'#050a16');
  c.globalAlpha=.2;shape(.2,color);
  c.globalAlpha=.22;c.fillStyle=color;
  for(let k=0;k<W*H;k++)if(S.wall[k]){
@@ -638,8 +665,8 @@ function draw(){
  const pulse=calm?1:1+Math.sin(clock*5)*.14;
  for(const k of S.pellets){
   const x=(X(k)+.5)*T,y=(Y(k)+.5)*T, big=S.power.has(k);
-  if(big)glow(ctx,x,y,T*.9,'#ffe27a',.75);
-  ctx.fillStyle=big?'#ffe27a':'#aab8ff';
+  if(big)glow(ctx,x,y,T*.9,'#39ff14',.75);
+  ctx.fillStyle=big?'#39ff14':'#8fbfff';
   const r=big?T*.3*pulse:T*.11;
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.fill();
  }
@@ -663,7 +690,7 @@ function draw(){
  });
  ctx.globalAlpha=1;
  const [px,py]=pos(S.runner), rx=(px+.5)*T, ry=(py+.5)*T;
- glow(ctx,rx,ry,T*1.2,'#b6f23a',.55);drawRunner(ctx,rx,ry,T*1.15,S.runner.dir,clock);
+ glow(ctx,rx,ry,T*1.2,'#39ff14',.55);drawRunner(ctx,rx,ry,T*1.15,S.runner.dir,clock);
  S.ghosts.forEach((g,i)=>{
   const [x,y]=pos(g), trail=trails[i], tx=(x+.5)*T, ty=(y+.5)*T, old=trail[trail.length-1];
   if(phase==='plan'||(old&&Math.hypot(old[0]-tx,old[1]-ty)>T*2))trail.length=0;
@@ -956,7 +983,7 @@ function finish(){
  if(S.score>best){best=S.score;store.set('best',best)}
  const win=S.over==='win';
  $('endTitle').textContent=win?'RUNNER CAPTURED':'RUNNER ESCAPED';
- $('endTitle').style.color=win?'#4dffd2':'#ff6f98';
+ $('endTitle').style.color=win?'#39ff14':'#ff6f98';
  $('endText').textContent=`Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
  $('end').hidden=false;say(win?'You win!':'The runner got away.');
 }
@@ -966,7 +993,7 @@ function tick(){
  const [rx,ry]=at(S.runner), ghosts=S.ghosts.map(at), out=S.ghosts.map(g=>g.out);
  if(phase==='replay')advanceReplay();else step(S,STEP);
  for(const e of S.events.splice(0)){
-  if(e==='catch'){burst(rx,ry,'#b6f23a');pop(rx,ry,'+1000','#4dffd2');shake();say(`Caught! ${S.catches} of 3.`)}
+  if(e==='catch'){burst(rx,ry,'#39ff14');pop(rx,ry,'+1000','#39ff14');shake();say(`Caught! ${S.catches} of 3.`)}
   else if(e==='power')say('Power cell! Your ghosts are in danger.');
   else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.')}
  }
@@ -996,7 +1023,7 @@ const parade=$('parade').getContext('2d');
 function titleArt(){
  parade.clearRect(0,0,840,220);
  GHOSTS.forEach((g,i)=>{const x=90+i*140,y=110+(calm?0:Math.sin(clock*3+i)*14);glow(parade,x,y,90,g.color,.45);drawGhost(parade,x,y,120,g.color,3,false)});
- glow(parade,730,120,80,'#b6f23a',.45);drawRunner(parade,730,120,100,3,clock);
+ glow(parade,730,120,80,'#39ff14',.45);drawRunner(parade,730,120,100,3,clock);
 }
 function openTitle(){if(phase!=='plan')backToPlan();$('title').hidden=false}
 document.querySelector('h1').addEventListener('click',openTitle);
