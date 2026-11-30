@@ -5,9 +5,11 @@ A maze chase played from the ghosts' side. Plan a route for each of four ghosts,
 ## Play
 Open `index.html` in a browser. No install or build step. On iPad, play in landscape: a control pad sits under each thumb, and each pad can be switched between buttons and a joystick.
 
-**Quick play** starts straight away with a ready-made team against the easier runner.
+**Draw first.** The round only starts once all four ghosts have a route. Trace from the ringed ghost along the corridors; drag back to rub out. A Loop must end on the tile it started from, or Play shows an error. Closing a loop moves you on to the next ghost.
 
-To draw your own routes: tap **Plan my own team**, tap a ghost card, then trace from the ghost along the corridors. Only the tiles you trace are used; drag back to rub out. A Loop must end on the tile it started from, or Play shows an error. A ghost with a drawn route follows it, leaving only to react (for example, Hunter spotting the runner). To plan a team: pick a team (Balanced, All attack, Defence or Routes only), tap a ghost card to change its rules, route or spot, then press Play. Maps and difficulty are at the top.
+**Quick start** gives you a ready-made set of rules against the easier runner; you only draw the routes. **Plan my own team** lets you pick a team (Balanced, All attack, Defence or Routes only) and change each ghost's rules, route or spot. Maps and difficulty are at the top. An optional 90-second challenge limits drawing time.
+
+A ghost follows its route, leaving only to react (for example, Hunter spotting the runner).
 
 ## Ghost rules
 | Rule | What the ghost does |

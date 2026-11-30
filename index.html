@@ -32,7 +32,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px 0 
 button:disabled{opacity:.38;cursor:default}
 button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#a9c1ff;font-weight:700;letter-spacing:.06em;box-shadow:0 0 16px #5b7cff8c}
 .stage{grid-area:board;justify-self:center;align-self:center;position:relative;width:100%}
-#board{display:block;width:100%;border:1px solid #7f98ff73;border-radius:14px;background:#060814;touch-action:none;box-shadow:0 0 0 4px #0d1128,0 0 34px #4c6bff61}
+#board{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;width:100%;border:1px solid #7f98ff73;border-radius:14px;background:#060814;touch-action:none;box-shadow:0 0 0 4px #0d1128,0 0 34px #4c6bff61}
 .stage.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:#05060dbd;padding:10px;text-align:center}
@@ -182,13 +182,14 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <h2>REVERSE<br>CHASE</h2>
  <p>You are the ghosts. Catch the runner 3 times.</p>
  <canvas id="parade" width="840" height="220"></canvas>
- <button class="primary" id="quick">▶ Quick play</button>
+ <button class="primary" id="quick">▶ Quick start</button>
  <button id="custom">Plan my own team</button>
+ <p style="font-size:14px">You draw a route for all four ghosts, then the chase begins.</p>
  <button class="link" id="how">How to play</button>
 </div>
  <div class="overlay" id="intro" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Tap Plan my own team, pick a ghost card, then trace its route from the ghost with your finger. A Loop must end where it started.</li><li>Press Play.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
+  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
   <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
   <p>Control pads can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
@@ -211,7 +212,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <canvas id="board" aria-label="Maze"></canvas>
  <div class="overlay" id="count" hidden></div>
  <div class="overlay" id="error" role="alertdialog" hidden><div class="panel">
-  <h2 style="color:#ff5c7a">ROUTE ERROR</h2><p id="errorText"></p>
+  <h2 id="errorTitle" style="color:#ff5c7a">ROUTE ERROR</h2><p id="errorText"></p>
   <button class="primary" id="errorOk">Fix route</button>
  </div></div>
  <div class="overlay" id="end" hidden><div class="panel">
@@ -222,15 +223,15 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 <div id="msg" role="status"></div>
 <div class="row" id="cards"></div>
 <div class="side panel" id="teamPanel">
- <h3>1 · Pick a team</h3>
+ <h3>1 · Draw routes</h3>
+ <small id="drawn">0 of 4 drawn</small>
+ <h3>2 · Pick a team</h3>
  <button class="choice" data-team="balanced">Balanced<span>A bit of everything</span></button>
  <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
  <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
  <button class="choice" data-team="none">Routes only<span>No rules, your paths</span></button>
- <h3>2 · Draw routes</h3>
- <small>Tap a ghost card, then drag on the maze</small>
  <h3>3 · Press Play</h3>
- <label><input type="checkbox" id="timer"> 30-second challenge</label>
+ <label><input type="checkbox" id="timer"> 90-second challenge</label>
 </div>
 <div class="side panel" id="ghostPanel">
  <h3 id="editName"></h3>
@@ -569,8 +570,9 @@ const store={get(k){try{return localStorage.getItem('reverse-chase-'+k)}catch(e)
 const allPlans=MAPS.map(()=>[0,1,2,3].map(blankPlan));
 let map=0, plans=allPlans[0];
 MAPS.forEach((m,i)=>$('map').add(new Option(`Map ${i+1}: ${m.name}`,i)));
+const PLAN_TIME=90;
 let S=newGame(map,plans,'hard'), phase='plan', selected=0, sealing=false, painting=false, last=0, countdown=0;
-let tool='draw', planLeft=30, acc=0, speed=1, rec=null, replayAt=0, replayPaused=false;
+let tool='draw', planLeft=PLAN_TIME, acc=0, speed=1, rec=null, replayAt=0, replayPaused=false;
 let best=0;try{best=+(store.get('best')||localStorage.getItem('ghost-command-best'))||0}catch(e){}
 const say=t=>$('msg').textContent=t;
 const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: put your finger on the ghost and trace its route.`,wait:`Tap a point on ${GHOSTS[selected].name}'s route to add or remove a 3 second wait.`,spot:`Tap where ${GHOSTS[selected].name} should ambush or guard.`}[tool]);
@@ -639,8 +641,12 @@ function wallLayer(t){
 function drawLoop(c,t,loop,color,width,offset,closed=true){
  if(loop.length<2)return;
  c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.beginPath();
- loop.forEach((k,i)=>c[i?'lineTo':'moveTo']((X(k)+.5)*t+offset,(Y(k)+.5)*t+offset));
- if(closed)c.closePath();c.stroke();
+ const pts=loop.map(k=>[(X(k)+.5)*t+offset,(Y(k)+.5)*t+offset]), n=pts.length;
+ const mid=closed?[(pts[0][0]+pts[n-1][0])/2,(pts[0][1]+pts[n-1][1])/2]:pts[0];
+ const path=closed?[mid,...pts,mid]:pts;
+ c.moveTo(...path[0]);
+ for(let i=1;i<path.length-1;i++)c.arcTo(...path[i],...path[i+1],t*.45);
+ c.lineTo(...path[path.length-1]);c.stroke();
 }
 function glow(c,x,y,r,color,alpha){
  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color+'00');
@@ -674,13 +680,23 @@ function draw(){
   const r=big?T*.3*pulse:T*.11;
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.fill();
  }
+ const planned=phase==='plan';
  S.ghosts.forEach((g,i)=>{
-  const planned=phase==='plan';
-  ctx.globalAlpha=planned?(i===selected?1:.35):.2;
-  if(planned&&i===selected&&!calm){ctx.setLineDash([14,8]);ctx.lineDashOffset=-clock*30}
-  drawLoop(ctx,T,g.loop,GHOSTS[i].color,planned&&i===selected?6:3,(i-1.5)*3,g.closed);
-  ctx.setLineDash([]);
+  if(planned&&i===selected)return;
+  ctx.globalAlpha=planned?.35:.2;
+  drawLoop(ctx,T,g.loop,GHOSTS[i].color,3,(i-1.5)*3,g.closed);
  });
+ if(planned){
+  // The route being edited: a solid glowing line down the middle of the corridor.
+  const g=S.ghosts[selected], color=GHOSTS[selected].color;
+  ctx.globalAlpha=.25;drawLoop(ctx,T,g.loop,color,T*.55,0,g.closed);
+  ctx.globalAlpha=1;drawLoop(ctx,T,g.loop,color,T*.2,0,g.closed);
+  if(painting&&tip){
+   const k=lastTile(), dx=tip[0]-X(k), dy=tip[1]-Y(k), len=Math.hypot(dx,dy), cut=len>.6?.6/len:1;
+   ctx.strokeStyle=color;ctx.lineWidth=T*.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo((X(k)+.5)*T,(Y(k)+.5)*T);ctx.lineTo((X(k)+dx*cut+.5)*T,(Y(k)+dy*cut+.5)*T);ctx.stroke();
+   ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc((tip[0]+.5)*T,(tip[1]+.5)*T,T*.5,0,7);ctx.stroke();ctx.globalAlpha=1;
+  }
+ }
  S.ghosts.forEach((g,i)=>{
   const own=phase!=='plan'||i===selected;ctx.globalAlpha=own?1:.45;
   for(const k of g.waits){
@@ -854,7 +870,7 @@ $('undo').addEventListener('click',()=>{
 });
 $('clear').addEventListener('click',()=>{plans[selected].strokes=[];plans[selected].points=[];plans[selected].waits=[];refreshPlans()});
 $('timer').checked=store.get('timer')==='1';
-$('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=30;hud();say($('timer').checked?'Challenge on: the round starts when 30 seconds run out.':'Timer off.')});
+$('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=PLAN_TIME;hud();say($('timer').checked?'Challenge on: draw all four routes in 90 seconds.':'Timer off.')});
 function tileAt(e){
  const r=board.getBoundingClientRect();
  const x=Math.floor((e.clientX-r.left)/r.width*W), y=Math.floor((e.clientY-r.top)/r.height*H);
@@ -868,29 +884,48 @@ function extend(k){
  else if(p.length<600)p.push(k);
 }
 const apart=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b));
-function follow(k){
- if(k<0||S.wall[k])return false;
- const end=lastTile();
- if(apart(end,k)===1){extend(k);return true}
- // A finger cutting a corner: take the corner only if exactly that turn is open.
- if(Math.abs(X(end)-X(k))===1&&Math.abs(Y(end)-Y(k))===1){
-  const corner=[K(X(k),Y(end)),K(X(end),Y(k))].filter(c=>!S.wall[c]);
-  if(corner.length===1){extend(corner[0]);extend(k);return true}
- }
- return false;
+// The finger in tile units, so that (3,1) is the middle of tile (3,1).
+function spotOf(e){
+ const r=board.getBoundingClientRect();
+ return[(e.clientX-r.left)/r.width*W-.5,(e.clientY-r.top)/r.height*H-.5];
 }
-// Sample along the finger's path so a quick swipe does not skip tiles.
-let finger=null;
-function trace(e){
- const r=board.getBoundingClientRect(), step=r.width/W/4;
- const from=finger||[e.clientX,e.clientY], n=Math.max(1,Math.ceil(Math.hypot(e.clientX-from[0],e.clientY-from[1])/step));
- let changed=false;
- for(let i=1;i<=n;i++){
-  const x=from[0]+(e.clientX-from[0])*i/n, y=from[1]+(e.clientY-from[1])*i/n;
-  if(follow(tileAt({clientX:x,clientY:y})))changed=true;
+// The corridor tile under or right beside the finger, so slight drifts into a wall do not stall the line.
+function nearTile(x,y){
+ let best=-1, d=1;
+ for(let ty=Math.round(y)-1;ty<=Math.round(y)+1;ty++)for(let tx=Math.round(x)-1;tx<=Math.round(x)+1;tx++){
+  if(tx<0||ty<0||tx>=W||ty>=H||S.wall[K(tx,ty)])continue;
+  const now=Math.hypot(x-tx,y-ty);if(now<d){d=now;best=K(tx,ty)}
  }
- finger=[e.clientX,e.clientY];
- if(changed){pruneWaits(selected,plans[selected]);refreshPlans();routeStatus()}
+ return best;
+}
+function reach(x,y){
+ const k=nearTile(x,y), end=lastTile();
+ // Only move once the finger is clearly nearer the new tile, which stops flicker between two tiles.
+ if(k<0||k===end||Math.hypot(x-X(k),y-Y(k))>Math.hypot(x-X(end),y-Y(end))-.12)return false;
+ const p=plans[selected].points, path=[GHOSTS[selected].spawn,...p];
+ for(let back=2;back<=4&&back<=path.length;back++)if(path[path.length-back]===k&&apart(end,k)<back+1){p.length-=back-1;return true}
+ // Bridge a gap of at most two missed tiles. Anything longer has to be drawn.
+ if(apart(end,k)>3)return false;
+ const steps=route(S,end,k);
+ if(!steps.length||steps.length>3)return false;
+ steps.forEach(extend);return true;
+}
+let finger=null, tip=null;
+function trace(e){
+ let changed=false;
+ const events=e.getCoalescedEvents?e.getCoalescedEvents():[];
+ for(const ev of events.length?events:[e]){
+  const to=spotOf(ev), from=finger||to, n=Math.max(1,Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])*5));
+  for(let i=1;i<=n;i++)if(reach(from[0]+(to[0]-from[0])*i/n,from[1]+(to[1]-from[1])*i/n))changed=true;
+  finger=tip=to;
+ }
+ if(changed){
+  const pl=plans[selected], g=S.ghosts[selected];
+  pruneWaits(selected,pl);
+  // Update only this route while the finger is down.
+  g.loop=buildLoop(S,GHOSTS[selected].spawn,pl.points,pl.mode);g.closed=pl.mode==='loop'&&!isOpen(selected,pl);
+  routeStatus();
+ }
 }
 // Drawing has to begin at the ghost, or where the route currently ends.
 function startStroke(e){
@@ -909,13 +944,29 @@ function routeStatus(){
  if(pl.mode!=='loop')say(`${name}'s route is set.`);
  else say(isOpen(selected,pl)?`Loop not closed yet: keep drawing back to where ${name} starts.`:`✓ ${name}'s loop is closed.`);
 }
-function openRoutes(){return plans.map((pl,i)=>i).filter(i=>isOpen(i,plans[i]))}
-function showError(list){
+const ready=i=>plans[i].points.length>0&&!isOpen(i,plans[i]);
+const unready=()=>[0,1,2,3].filter(i=>!ready(i));
+const listNames=list=>list.map(i=>GHOSTS[i].name).join(', ').replace(/, ([^,]*)$/,' and $1');
+function showError(list,timeUp){
  selected=list[0];tool='draw';
- const names=list.map(i=>GHOSTS[i].name).join(' and ');
- $('errorText').textContent=`${names}'s route is not a closed loop. Draw it back to where the ghost starts, switch it to Bounce or Once, or clear it.`;
+ const missing=list.filter(i=>!plans[i].points.length), open=list.filter(i=>plans[i].points.length), parts=[];
+ if(missing.length)parts.push(`Draw a route for ${listNames(missing)} before the game starts.`);
+ if(open.length)parts.push(`${listNames(open)}: the loop is not closed. Draw back to where the ghost starts, or switch to Bounce or Once.`);
+ $('errorTitle').textContent=timeUp?'TIME UP':open.length?'ROUTE ERROR':'DRAW FIRST';
+ $('errorText').textContent=parts.join(' ');
+ $('errorOk').textContent=missing.length?'Draw routes':'Fix route';
  $('title').hidden=true;$('error').hidden=false;
- say(`Error: ${names}'s loop is not closed.`);hud();
+ say(parts.join(' '));hud();
+}
+// After lifting the finger on a closed loop, move on to the next ghost without a route.
+function strokeDone(){
+ const name=GHOSTS[selected].name;
+ if(ready(selected)&&plans[selected].mode==='loop'){
+  const left=unready();
+  if(left.length){selected=left[0];say(`✓ ${name} done. Now draw ${GHOSTS[selected].name}.`)}
+  else say('✓ All four routes are ready. Press Play.');
+ }else routeStatus();
+ hud();
 }
 function tapPlan(k){
  if(k<0||S.wall[k])return;
@@ -941,11 +992,11 @@ board.addEventListener('pointerdown',e=>{
  }
 });
 board.addEventListener('pointermove',e=>{if(painting&&phase==='plan')trace(e)});
-['pointerup','pointercancel'].forEach(n=>board.addEventListener(n,()=>{if(painting&&phase==='plan')routeStatus();painting=false}));
+['pointerup','pointercancel'].forEach(n=>board.addEventListener(n,()=>{const was=painting;painting=false;tip=null;if(was&&phase==='plan'){refreshPlans();strokeDone()}}));
 
 function startRound(){
- const open=openRoutes();
- if(open.length){if(phase!=='plan')backToPlan();showError(open);return}
+ const left=unready();
+ if(left.length){if(phase!=='plan')backToPlan();showError(left);return}
  refreshPlans();rec={map,level:$('level').value,plans:JSON.parse(JSON.stringify(plans))};phase='ready';countdown=3;acc=0;sealing=false;sparks=[];pops=[];
  $('end').hidden=$('intro').hidden=true;
  say('Get ready. Tap a ghost card to take control.');hud();
@@ -956,7 +1007,7 @@ function startReplay(){
 }
 function backToPlan(){
  $('error').hidden=true;
- phase='plan';planLeft=30;sealing=false;sparks=[];pops=[];$('end').hidden=$('count').hidden=true;
+ phase='plan';planLeft=PLAN_TIME;sealing=false;sparks=[];pops=[];$('end').hidden=$('count').hidden=true;
  refreshPlans();planHelp();
 }
 $('start').addEventListener('click',()=>phase==='plan'?startRound():backToPlan());
@@ -1010,6 +1061,7 @@ function hud(){
  const planning=phase==='plan';
  $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):'Edit routes';
  document.querySelector('main').classList.toggle('planning',planning);
+ $('drawn').textContent=`${4-unready().length} of 4 drawn · start on the ringed ghost`;
  const replaying=phase==='replay';
  $('teamPanel').hidden=$('ghostPanel').hidden=!planning;$('slot0').hidden=$('slot1').hidden=planning;
  $('replaybar').hidden=!replaying;$('boosts').hidden=planning||replaying;
@@ -1033,7 +1085,7 @@ function hud(){
   main.hidden=planning||replaying;el.querySelector('.mini').hidden=!planning;
   const rules=g.rules.map(r=>RULES[r]).join(' → ')||'Route only';
   const doing=g.slot>=0?'You are steering':g.out?'Returning':g.cmd?({hold:'Holding',chase:'Chasing',cut:'Cutting off',return:'On route'})[g.cmd]:({route:'On route',chase:'Chasing',cut:'Cutting off',ambusher:'In ambush',guard:'Guarding',flee:'Retreating'})[g.act];
-  el.querySelector('.info').textContent=planning||phase==='ready'?rules:doing;
+  el.querySelector('.info').textContent=planning?(ready(i)?`✓ ${rules}`:plans[i].points.length?'Loop not closed':'Draw a route'):phase==='ready'?rules:doing;
   const cmds=el.querySelector('.cmds');cmds.hidden=planning||replaying;
   cmds.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd));
   if(main.textContent!==label)main.textContent=label;
@@ -1071,14 +1123,11 @@ function frame(now){
  const dt=Math.min((now-last)/1000||0,.05);last=now;
  if(phase!=='pause')effects(dt);
  if(!$('title').hidden)titleArt();
- if(phase==='plan'&&$('timer').checked&&$('intro').hidden&&$('title').hidden){
+ if(phase==='plan'&&$('timer').checked&&$('intro').hidden&&$('title').hidden&&$('error').hidden){
   planLeft-=dt;$('start').textContent=`▶ Play (${Math.max(0,Math.ceil(planLeft))})`;
   if(planLeft<=0){
-   // Time is up: unfinished loops cannot be used.
-   const open=openRoutes();
-   open.forEach(i=>{plans[i].points=[];plans[i].waits=[];plans[i].strokes=[]});
-   startRound();
-   if(open.length)say(`Time up. Unclosed route removed for ${open.map(i=>GHOSTS[i].name).join(' and ')}.`);
+   planLeft=PLAN_TIME;
+   if(unready().length)showError(unready(),true);else startRound();
   }
  }else if(phase==='ready'){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
@@ -1104,8 +1153,8 @@ function openTitle(){if(phase!=='plan')backToPlan();$('title').hidden=false}
 document.querySelector('h1').addEventListener('click',openTitle);
 $('custom').addEventListener('click',()=>{$('title').hidden=true;hud();planHelp()});
 $('how').addEventListener('click',()=>$('intro').hidden=false);
-// Quick play: ready-made team against the easier runner.
-$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('balanced');startRound()});
+// Quick start: ready-made team against the easier runner.
+$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('balanced');selected=unready()[0]??0;tool='draw';hud();planHelp()});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>
