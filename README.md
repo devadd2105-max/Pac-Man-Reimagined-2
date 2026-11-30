@@ -1,6 +1,6 @@
 # Reverse Chase
 
-A maze chase played from the ghosts' side. Plan a route for each of four ghosts, then take over up to two of them live and catch the runner 3 times within 3 minutes. If the runner survives until the timer runs out, it wins and you lose.
+A maze chase played from the ghosts' side. Plan a route for each of four ghosts, then take over up to two of them live and catch the runner 3 times within 3 minutes. If the runner survives until the timer runs out, it wins and you lose. If it eats every dot first, the dots come back.
 
 ## Play
 Open `index.html` in a browser. No install or build step. On iPad, play in landscape: a control pad sits under each thumb, and each pad can be switched between buttons and a joystick.
@@ -41,4 +41,7 @@ After a round, watch it again at 0.25× to 4× speed.
 | Pause | Space |
 
 ## Scoring
-1000 per catch, plus a bonus for dots and time left when you win. An eaten ghost costs 200. Boosts cost points.
+You start with 1000 points. A catch adds 1000. An eaten ghost costs 200, and boosts cost 300 or 500; a boost needs enough points, and the score never drops below zero. Winning adds 5 points per second left, plus 10 per remaining dot if the dots never refilled. Best records winning scores only.
+
+## Saving
+Routes, rules, map and difficulty are saved in the browser, so they survive a reload. **Quit round** asks before leaving a live round.

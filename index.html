@@ -156,6 +156,21 @@ main.planning .stat{display:none}
  .boost.bar2{align-self:start}
 }
 
+@media(orientation:landscape) and (min-width:900px) and (max-height:700px){
+ main{gap:5px 8px;padding-top:5px;padding-bottom:4px}
+ header{padding:4px 10px}header button,header select{padding:5px 10px}
+ .stat.clock b{font-size:22px}.stat b{font-size:15px}
+ .stage{max-width:max(340px,calc((100vh - 270px)*31/17));max-width:max(340px,calc((100dvh - 270px)*31/17))}
+ #msg{min-height:18px;font-size:12.5px;line-height:18px}
+ .card{padding:4px}.card .top canvas{width:22px!important;height:22px!important}
+ .card .info{font-size:11px;min-height:14px;line-height:14px}
+ .card button{margin-top:3px}.card .main{padding:3px}
+ .card .cmds{margin-top:3px;gap:3px}.card .cmds button{padding:2px 0;font-size:11px}
+ .boost button{padding:4px}
+ .slot{gap:6px;padding:6px}.portrait canvas{width:48px;height:48px}
+ .side{gap:5px;padding:8px}.choice{padding:4px 8px}.choice span{display:none}
+}
+
 /* Neon blue, black and neon green */
 :root{--blue:#1f75ff;--green:#39ff14;--ink:#eaf6ff;--line:#1f75ff47;--violet:#39ff14;--mint:#39ff14}
 body{color:var(--ink);background:radial-gradient(ellipse at 50% -20%,#0b2152 0,transparent 55%),#05070d fixed}
@@ -196,9 +211,9 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 </div>
  <div class="overlay" id="intro" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose.</li></ol>
+  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose. Its dots come back if it eats them all.</li></ol>
   <p>Ghosts follow only your routes. Optional <b>Advanced rules</b> let them leave to react: <b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
-  <p>Control pads can use buttons or a joystick.</p>
+  <p>You start with 1000 points to spend on boosts. Control pads can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
  </div></div>
 <main class="planning">
@@ -218,6 +233,10 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 <div class="stage" id="stage">
  <canvas id="board" aria-label="Maze"></canvas>
  <div class="overlay" id="count" hidden></div>
+ <div class="overlay" id="quit" role="alertdialog" hidden><div class="panel">
+  <h2>QUIT THIS ROUND?</h2><p>The round is paused. Quitting loses its progress.</p>
+  <button class="primary" id="keep">Keep playing</button><button id="quitYes">Quit round</button>
+ </div></div>
  <div class="overlay" id="error" role="alertdialog" hidden><div class="panel">
   <h2 id="errorTitle" style="color:#ff5c7a">ROUTE ERROR</h2><p id="errorText"></p>
   <button class="primary" id="errorOk">Fix route</button>
@@ -283,6 +302,7 @@ const GHOSTS=[
  {name:'Blaze',color:'#ff4438',spawn:K(1,1)},
  {name:'Mint',color:'#ff3db0',spawn:K(29,1)}];
 const RUNNER_SPAWN=K(15,15);
+const START_POINTS=1000;
 const BOOSTS={slow:{cost:300,time:5},speed:{cost:300,time:5},seal:{cost:500,time:8}};
 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -352,11 +372,15 @@ const RULES={hunter:'Hunter',ambusher:'Ambusher',cutter:'Cutter',guard:'Guard'};
 const POWER_CELLS=[K(1,3),K(29,3),K(1,15),K(29,15)];
 
 const mover=k=>({at:k,to:k,t:0,dir:-1,want:-1});
+// Power cells are only placed at the start; ordinary dots come back when they run out.
+function fillDots(S,power){
+ for(let k=0;k<W*H;k++)if(!S.wall[k]&&k!==RUNNER_SPAWN&&!GHOSTS.some(g=>g.spawn===k)&&(power||!S.power.has(k)))S.pellets.add(k);
+}
 function newGame(map,plans,level){
  const S={map,wall:makeMaze(MAPS[map]),sealed:new Set(),sealT:0,slowT:0,speedT:0,cool:{slow:0,speed:0,seal:0},
-  rand:rng(MAPS[map].seed+7),level,time:0,hungry:0,catches:0,score:0,spent:0,over:null,fright:0,events:[]};
+  rand:rng(MAPS[map].seed+7),level,time:0,hungry:0,catches:0,score:START_POINTS,spent:0,refills:0,over:null,fright:0,events:[]};
  S.pellets=new Set();S.power=new Set(POWER_CELLS);S.tick=0;S.log=[];
- for(let k=0;k<W*H;k++)if(!S.wall[k]&&k!==RUNNER_SPAWN&&!GHOSTS.some(g=>g.spawn===k))S.pellets.add(k);
+ fillDots(S,true);
  S.runner=mover(RUNNER_SPAWN);
  S.ghosts=GHOSTS.map((g,i)=>{
   const plan={...blankPlan(),...(plans[i]||{})};
@@ -527,15 +551,16 @@ function step(S,dt){
   const [gx,gy]=pos(g);
   if(Math.abs(gx-px)+Math.abs(gy-py)>.7)continue;
   if(S.fright){
-   Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:4,pause:0,waited:-1,act:'route'});S.score-=200;S.events.push('eaten');
+   Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:4,pause:0,waited:-1,act:'route'});S.score=Math.max(0,S.score-200);S.events.push('eaten');
   }else{
    S.catches++;S.score+=1000;S.events.push('catch');
-   if(S.catches>=3){S.over='win';S.score+=S.pellets.size*10+Math.max(0,Math.round(180-S.time))*5}
+   if(S.catches>=3){S.over='win';S.score+=(S.refills?0:S.pellets.size*10)+Math.max(0,Math.round(180-S.time))*5}
    else resetPositions(S);
    break;
   }
  }
- if(!S.over&&(!S.pellets.size||S.time>=180))S.over='lose';
+ if(!S.over&&!S.pellets.size){fillDots(S,false);S.refills++;S.events.push('refill')}
+ if(!S.over&&S.time>=180)S.over='lose';
 }
 function setControl(S,i,slot){
  const g=S.ghosts[i];
@@ -555,7 +580,7 @@ function act(S,ev){
  return ok;
 }
 function useBoost(S,name,tile){
- if(S.over||S.cool[name])return false;
+ if(S.over||S.cool[name]||S.score<BOOSTS[name].cost)return false;
  if(name==='seal'){
   const busy=new Set([S.runner,...S.ghosts].flatMap(m=>[m.at,m.to]));
   const area=[];
@@ -583,11 +608,34 @@ const allPlans=MAPS.map(()=>[0,1,2,3].map(blankPlan));
 let map=0, plans=allPlans[0];
 MAPS.forEach((m,i)=>$('map').add(new Option(`Map ${i+1}: ${m.name}`,i)));
 const PLAN_TIME=90;
-let S=newGame(map,plans,'hard'), phase='plan', selected=0, sealing=false, painting=false, last=0, countdown=0;
+// Bring back saved routes, dropping anything that no longer fits its maze.
+function loadPlans(){
+ try{
+  const saved=JSON.parse(store.get('plans'));
+  if(!saved||!Array.isArray(saved.all))return;
+  MAPS.forEach((m,n)=>{
+   const wall=makeMaze(m), open=k=>Number.isInteger(k)&&k>=0&&k<W*H&&!wall[k];
+   (saved.all[n]||[]).slice(0,4).forEach((p,i)=>{
+    if(!p)return;
+    const pl=allPlans[n][i];let at=GHOSTS[i].spawn;
+    const joined=Array.isArray(p.points)&&p.points.length<=600&&p.points.every(k=>{const ok=open(k)&&Math.abs(X(k)-X(at))+Math.abs(Y(k)-Y(at))===1;at=k;return ok});
+    if(joined)pl.points=p.points.slice();
+    if(['loop','bounce','once'].includes(p.mode))pl.mode=p.mode;
+    if(Array.isArray(p.waits))pl.waits=p.waits.filter(k=>k===GHOSTS[i].spawn||pl.points.includes(k));
+    if(Array.isArray(p.rules))pl.rules=[0,1].map(j=>RULES[p.rules[j]]?p.rules[j]:'');
+    if(open(p.spot))pl.spot=p.spot;
+   });
+  });
+  if(MAPS[saved.map])map=saved.map;
+  if(saved.level==='easy'||saved.level==='hard')$('level').value=saved.level;
+ }catch(e){}
+}
+loadPlans();plans=allPlans[map];$('map').value=map;
+let S=newGame(map,plans,$('level').value), phase='plan', selected=0, sealing=false, painting=false, last=0, countdown=0;
 let tool='draw', planLeft=PLAN_TIME, acc=0, speed=1, rec=null, replayAt=0, replayPaused=false;
 let best=0;try{best=+(store.get('best')||localStorage.getItem('ghost-command-best'))||0}catch(e){}
 const say=t=>$('msg').textContent=t;
-const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: put your finger on the ghost and trace its route.`,wait:`Tap a point on ${GHOSTS[selected].name}'s route to add or remove a 3 second wait.`,spot:`Tap where ${GHOSTS[selected].name} should ambush or guard.`}[tool]);
+const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: start on the ringed ghost and drag along the corridors.`,wait:`Tap a point on ${GHOSTS[selected].name}'s route to add or remove a 3 second wait.`,spot:`Tap where ${GHOSTS[selected].name} should ambush or guard.`}[tool]);
 
 /* ---------- drawing ---------- */
 function drawGhost(c,x,y,s,color,dir,scared){
@@ -695,8 +743,8 @@ function draw(){
  const planned=phase==='plan';
  S.ghosts.forEach((g,i)=>{
   if(planned&&i===selected)return;
-  ctx.globalAlpha=planned?.35:.2;
-  drawLoop(ctx,T,g.loop,GHOSTS[i].color,3,(i-1.5)*3,g.closed);
+  ctx.globalAlpha=planned?.7:.25;
+  drawLoop(ctx,T,g.loop,GHOSTS[i].color,planned?4:3,(i-1.5)*3,g.closed);
  });
  if(planned){
   // The route being edited: a solid glowing line down the middle of the corridor.
@@ -742,10 +790,10 @@ function draw(){
   ctx.beginPath();ctx.arc((X(k)+.5)*T,(Y(k)+.5)*T,r,0,7);ctx.stroke();
  }
  if(phase==='plan'&&tool==='draw'&&!plans[selected].points.length){
-  const text=`✏️ Trace from the ringed ghost`, y=board.height*.62;
-  ctx.font='700 30px "Outfit",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-  const w=ctx.measureText(text).width+44;
-  ctx.fillStyle='#0a0c1ae6';ctx.beginPath();ctx.roundRect((board.width-w)/2,y-28,w,56,28);ctx.fill();
+  const text=`✏️ Trace from the ringed ghost`, y=board.height-T/2;
+  ctx.font='700 20px "Outfit",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(text).width+32;
+  ctx.fillStyle='#0a0c1ae6';ctx.beginPath();ctx.roundRect((board.width-w)/2,y-T/2+1,w,T-2,T/2);ctx.fill();
   ctx.strokeStyle=GHOSTS[selected].color;ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#fff';ctx.fillText(text,board.width/2,y+2);ctx.textBaseline='alphabetic';
  }
@@ -847,13 +895,17 @@ function command(i,c){
  hud();
 }
 function boost(name){
- if(phase!=='play'||S.over)return;
+ if(phase!=='play'||S.over||!$('quit').hidden)return;
+ if(!S.cool[name]&&S.score<BOOSTS[name].cost){say(`Not enough points: that boost costs ${BOOSTS[name].cost}.`);return}
  if(name==='seal'){if(!S.cool.seal){sealing=true;say('Tap a corridor on the maze to seal that section.')}return}
  if(act(S,['boost',name]))say(name==='slow'?'Runner slowed.':'Ghosts sped up.');
  hud();
 }
 document.querySelectorAll('[data-boost]').forEach(b=>b.addEventListener('click',()=>boost(b.dataset.boost)));
-function refreshPlans(){S=newGame(map,plans,$('level').value);shown=[null,null];hud()}
+function savePlans(){
+ store.set('plans',JSON.stringify({map,level:$('level').value,all:allPlans.map(list=>list.map(({strokes,...pl})=>pl))}));
+}
+function refreshPlans(){S=newGame(map,plans,$('level').value);shown=[null,null];savePlans();hud()}
 
 /* ---------- team presets and ghost settings ---------- */
 const TEAMS={
@@ -1020,11 +1072,24 @@ function startReplay(){
  $('end').hidden=true;say('Replaying your last round.');hud();
 }
 function backToPlan(){
- $('error').hidden=true;
+ $('error').hidden=$('quit').hidden=true;
  phase='plan';planLeft=PLAN_TIME;sealing=false;sparks=[];pops=[];$('end').hidden=$('count').hidden=true;
  refreshPlans();planHelp();
 }
-$('start').addEventListener('click',()=>phase==='plan'?startRound():backToPlan());
+const inRound=()=>(phase==='ready'||phase==='play'||phase==='pause')&&!S.over;
+let heldPhase='play', toTitle=false;
+function askQuit(title){
+ toTitle=!!title;
+ if(!$('quit').hidden)return;
+ heldPhase=phase;phase='pause';$('count').hidden=true;$('intro').hidden=true;$('quit').hidden=false;say('Paused.');hud();$('keep').focus();
+}
+function keepPlaying(){$('quit').hidden=true;phase=heldPhase;$('keep').blur();say(phase==='pause'?'Paused.':'Resumed.');hud()}
+$('keep').addEventListener('click',keepPlaying);
+$('quitYes').addEventListener('click',()=>{backToPlan();if(toTitle)$('title').hidden=false});
+$('start').addEventListener('click',e=>{
+ e.currentTarget.blur();
+ if(phase==='plan')startRound();else if(inRound())askQuit();else backToPlan();
+});
 $('again').addEventListener('click',startRound);
 $('watch').addEventListener('click',startReplay);
 $('rrestart').addEventListener('click',startReplay);
@@ -1041,7 +1106,9 @@ function advanceReplay(){
  step(S,STEP);
 }
 $('edit').addEventListener('click',backToPlan);
-$('pause').addEventListener('click',()=>{
+$('pause').addEventListener('click',e=>{
+ e.currentTarget.blur();
+ if(!$('quit').hidden)return;
  if(phase==='replay'){$('rplay').click();return}
  if(phase==='play'&&!S.over){phase='pause';say('Paused.')}else if(phase==='pause'){phase='play';say('Resumed.')}
  hud();
@@ -1055,6 +1122,7 @@ $('map').addEventListener('change',()=>{if(phase!=='plan')return;map=+$('map').v
 const KEYS={KeyW:[0,0],KeyA:[0,1],KeyS:[0,2],KeyD:[0,3],ArrowUp:[1,0],ArrowLeft:[1,1],ArrowDown:[1,2],ArrowRight:[1,3]};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!$('quit').hidden){if(e.code==='Escape')keepPlaying();return}
  if(KEYS[e.code]){e.preventDefault();steer(...KEYS[e.code])}
  else if(/^Digit[1-4]$/.test(e.code))toggle(+e.code[5]-1);
  else if(e.code==='KeyZ')boost('slow');
@@ -1075,7 +1143,8 @@ function hud(){
  [...$('catches').children].forEach((p,i)=>p.classList.toggle('on',i<S.catches));
  $('catches').setAttribute('aria-label',S.catches+' of 3');
  const planning=phase==='plan';
- $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):'Edit routes';
+ $('start').textContent=planning?($('timer').checked?`▶ Play (${Math.ceil(planLeft)})`:'▶ Play'):inRound()?'Quit round':'Edit routes';
+ $('start').classList.toggle('primary',planning);
  document.querySelector('main').classList.toggle('planning',planning);
  $('drawn').textContent=`${4-unready().length} of 4 drawn · start on the ringed ghost`;
  const replaying=phase==='replay';
@@ -1111,22 +1180,22 @@ function hud(){
  });
  document.querySelectorAll('[data-boost]').forEach(b=>{
   const n=b.dataset.boost, left=S.cool[n];
-  b.disabled=phase!=='play'||!!S.over||left>0;
+  b.disabled=phase!=='play'||!!S.over||left>0||S.score<BOOSTS[n].cost;
   b.firstElementChild.style.transform=`scaleX(${left/(BOOSTS[n].time+7)})`;
  });
  portraits();
 }
 function shake(){const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')}
+const resultText=()=>S.over==='win'?'Runner captured.':'The runner survived the 3 minutes and wins.';
 function finish(){
  sealing=false;
  rec.log=S.log.slice();rec.ticks=S.tick;
- if(S.score>best){best=S.score;store.set('best',best)}
+ if(S.over==='win'&&S.score>best){best=S.score;store.set('best',best)}
  const win=S.over==='win';
- const timeUp=!win&&S.time>=180;
- $('endTitle').textContent=win?'YOU WIN':timeUp?'TIME UP · YOU LOSE':'YOU LOSE';
+ $('endTitle').textContent=win?'YOU WIN':'TIME UP · YOU LOSE';
  $('endTitle').style.color=win?'#39ff14':'#ff6f98';
- $('endText').textContent=`${win?'Runner captured.':timeUp?'The runner survived the 3 minutes and wins.':'The runner ate every dot and wins.'} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
- $('end').hidden=false;say(win?'You win!':timeUp?'Time up. The runner wins.':'The runner wins.');
+ $('endText').textContent=`${resultText()} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
+ $('end').hidden=false;say(win?'You win!':'Time up. The runner wins.');
 }
 // One fixed game step, with its on-screen effects.
 function tick(){
@@ -1135,13 +1204,14 @@ function tick(){
  if(phase==='replay')advanceReplay();else step(S,STEP);
  for(const e of S.events.splice(0)){
   if(e==='catch'){burst(rx,ry,'#39ff14');pop(rx,ry,'+1000','#39ff14');shake();say(`Caught! ${S.catches} of 3.`)}
+  else if(e==='refill')say('The dots are back. Only the clock can save the runner now.');
   else if(e==='power')say('Power cell! Your ghosts are in danger.');
   else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.')}
  }
 }
 function frame(now){
- const dt=Math.min((now-last)/1000||0,.05);last=now;
- if(phase!=='pause')effects(dt);
+ const dt=Math.min((now-last)/1000||0,.25);last=now;
+ if(phase!=='pause')effects(Math.min(dt,.05));
  if(!$('title').hidden)titleArt();
  if(phase==='plan'&&$('timer').checked&&$('intro').hidden&&$('title').hidden&&$('error').hidden){
   planLeft-=dt;$('start').textContent=`▶ Play (${Math.max(0,Math.ceil(planLeft))})`;
@@ -1158,7 +1228,7 @@ function frame(now){
   hud();
  }else if(phase==='replay'&&!replayPaused&&!S.over){
   for(acc+=dt*speed;acc>=STEP&&!S.over;acc-=STEP)tick();
-  if(S.over)say(`Replay finished: ${S.over==='win'?'runner captured':'runner escaped'}.`);
+  if(S.over)say(`Replay finished. ${resultText()}`);
   hud();
  }
  draw();requestAnimationFrame(frame);
@@ -1169,12 +1239,12 @@ function titleArt(){
  GHOSTS.forEach((g,i)=>{const x=90+i*140,y=110+(calm?0:Math.sin(clock*3+i)*14);glow(parade,x,y,90,g.color,.45);drawGhost(parade,x,y,120,g.color,3,false)});
  glow(parade,730,120,80,'#39ff14',.45);drawRunner(parade,730,120,100,3,clock);
 }
-function openTitle(){if(phase!=='plan')backToPlan();$('title').hidden=false}
+function openTitle(){if(inRound()){askQuit(true);return}if(phase!=='plan')backToPlan();$('title').hidden=false}
 document.querySelector('h1').addEventListener('click',openTitle);
 $('custom').addEventListener('click',()=>{$('title').hidden=true;hud();planHelp()});
 $('how').addEventListener('click',()=>$('intro').hidden=false);
 // Quick start: no rules, against the easier runner.
-$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('none');selected=unready()[0]??0;tool='draw';hud();planHelp()});
+$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('none');selected=unready()[0]??0;tool='draw';hud();if(unready().length)planHelp();else say('Your saved routes are ready. Press Play.')});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>
