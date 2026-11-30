@@ -7,7 +7,7 @@ Open `index.html` in a browser. No install or build step. On iPad, play in lands
 
 **Quick play** starts straight away with a ready-made team against the easier runner.
 
-To draw your own routes: tap **Plan my own team**, tap a ghost card and drag on the maze. A ghost with a drawn route follows it, leaving only to react (for example, Hunter spotting the runner). To plan a team: pick a team (Balanced, All attack, Defence or Routes only), tap a ghost card to change its rules, route or spot, then press Play. Maps and difficulty are at the top.
+To draw your own routes: tap **Plan my own team**, tap a ghost card, then trace from the ghost along the corridors. Only the tiles you trace are used; drag back to rub out. A Loop must end on the tile it started from, or Play shows an error. A ghost with a drawn route follows it, leaving only to react (for example, Hunter spotting the runner). To plan a team: pick a team (Balanced, All attack, Defence or Routes only), tap a ghost card to change its rules, route or spot, then press Play. Maps and difficulty are at the top.
 
 ## Ghost rules
 | Rule | What the ghost does |
