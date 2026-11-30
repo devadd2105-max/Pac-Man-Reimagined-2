@@ -120,6 +120,7 @@ h1{cursor:pointer;font-weight:800;letter-spacing:.08em;filter:none}
 .side{display:flex;flex-direction:column;gap:8px;padding:12px;min-width:0}
 #teamPanel{grid-area:pad0}#ghostPanel{grid-area:pad1}
 .side h3{margin:0;font-size:15px}
+.group{display:flex;flex-direction:column;gap:8px}
 .side small{color:#929bcc;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
 .choice{display:block;width:100%;text-align:left;padding:8px 10px;line-height:1.2;position:relative}
 .choice span{display:block;font-weight:500;font-size:11.5px;color:#a9b1de;margin-top:2px}
@@ -138,9 +139,15 @@ h1{cursor:pointer;font-weight:800;letter-spacing:.08em;filter:none}
 #title .link{background:none;border:0;font-size:14px;color:#a9b1de;padding:6px}
 #intro{position:fixed;z-index:30}
 main.planning .stat{display:none}
+.stat.clock{min-width:104px}
+.stat.clock b{font-size:30px;line-height:1.05;color:#39ff14}
+.stat.clock.low b{color:#ff4d6d;animation:blink 1s steps(2,start) infinite}
+.stat.clock.low .bar i{background:#ff4d6d}
+@keyframes blink{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.stat.clock.low b{animation:none}}
 @media(orientation:landscape) and (min-width:900px){
  main{grid-template-columns:200px minmax(0,1fr) 200px;grid-template-areas:"head head head" "pad0 board pad1" "pad0 msg pad1" "pad0 cards pad1" "pad0 boost pad1";align-items:start}
- .stage{max-width:max(480px,calc((100vh - 344px)*31/17));max-width:max(480px,calc((100dvh - 344px)*31/17))}
+ .stage{max-width:max(480px,calc((100vh - 344px)*31/17));max-width:max(480px,calc((100dvh - 356px)*31/17))}
  header{grid-area:head}
  .slot,.side{align-self:stretch}
  .slot{justify-content:center;gap:12px}.portrait{margin:0}
@@ -180,7 +187,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 <body>
 <div id="title">
  <h2>REVERSE<br>CHASE</h2>
- <p>You are the ghosts. Catch the runner 3 times.</p>
+ <p>You are the ghosts. Catch the runner 3 times in 3 minutes, or it wins.</p>
  <canvas id="parade" width="840" height="220"></canvas>
  <button class="primary" id="quick">▶ Quick start</button>
  <button id="custom">Plan my own team</button>
@@ -189,8 +196,8 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 </div>
  <div class="overlay" id="intro" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times.</li></ol>
-  <p><b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
+  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose.</li></ol>
+  <p>Ghosts follow only your routes. Optional <b>Advanced rules</b> let them leave to react: <b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
   <p>Control pads can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
  </div></div>
@@ -200,7 +207,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <div class="stat">Score<b id="score">0</b></div>
  <div class="stat">Catches<span class="pips" id="catches" role="img"><i></i><i></i><i></i></span></div>
  <div class="stat">Dots<b id="dots">0</b><span class="bar"><i id="dotbar"></i></span></div>
- <div class="stat">Time<b id="time">180</b><span class="bar"><i id="timebar"></i></span></div>
+ <div class="stat clock" id="clock">Time left<b id="time">3:00</b><span class="bar"><i id="timebar"></i></span></div>
  <div class="stat">Best<b id="best">0</b></div>
  <select id="map" aria-label="Map"></select>
  <select id="level" aria-label="Runner difficulty"><option value="easy">Easy runner</option><option value="hard" selected>Hard runner</option></select>
@@ -225,12 +232,15 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 <div class="side panel" id="teamPanel">
  <h3>1 · Draw routes</h3>
  <small id="drawn">0 of 4 drawn</small>
- <h3>2 · Pick a team</h3>
- <button class="choice" data-team="balanced">Balanced<span>A bit of everything</span></button>
- <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
- <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
- <button class="choice" data-team="none">Routes only<span>No rules, your paths</span></button>
- <h3>3 · Press Play</h3>
+ <h3>2 · Press Play</h3>
+ <button id="advanced" aria-expanded="false">⚙ Advanced rules</button>
+ <div class="group" id="teams" hidden>
+  <small>Rules let a ghost leave its route to react</small>
+  <button class="choice" data-team="none">No rules<span>Follow your routes</span></button>
+  <button class="choice" data-team="balanced">Balanced<span>A bit of everything</span></button>
+  <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
+  <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
+ </div>
  <label><input type="checkbox" id="timer"> 90-second challenge</label>
 </div>
 <div class="side panel" id="ghostPanel">
@@ -239,11 +249,13 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <div class="seg"><button data-tool="draw">✏️ Draw</button><button data-tool="wait">⏸ Wait</button><button data-tool="spot">🎯 Spot</button></div>
  <div class="seg"><button data-mode="loop">Loop</button><button data-mode="bounce">Bounce</button><button data-mode="once">Once</button></div>
  <div class="pair"><button id="undo">Undo</button><button id="clear">Clear route</button></div>
+ <div class="group" id="rules" hidden>
  <small>Rules · up to 2</small>
  <button class="choice" data-rule="hunter">Hunter<span>Chases when close</span></button>
  <button class="choice" data-rule="ambusher">Ambusher<span>Waits, then strikes</span></button>
  <button class="choice" data-rule="cutter">Cutter<span>Blocks the escape</span></button>
  <button class="choice" data-rule="guard">Guard<span>Defends a spot</span></button>
+ </div>
 </div>
 <div class="slot panel" id="slot0"></div>
 <div class="boost" id="boosts">
@@ -851,7 +863,9 @@ const TEAMS={
  none:[['',''],['',''],['',''],['','']]};
 function useTeam(name){plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans()}
 const teamNow=()=>Object.keys(TEAMS).find(n=>TEAMS[n].every((r,i)=>r.join()===plans[i].rules.join()));
-document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{useTeam(b.dataset.team);say(`Team ready. Now drag on the maze to draw ${GHOSTS[selected].name}'s route, or press Play.`)}));
+let advanced=false;
+$('advanced').addEventListener('click',()=>{advanced=!advanced;if(!advanced&&tool==='spot'){tool='draw';planHelp()}hud()});
+document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{useTeam(b.dataset.team);say(b.dataset.team==='none'?'Rules off. Ghosts follow your routes.':'Rules on. Ghosts may leave their routes to react.')}));
 document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{
  const v=b.dataset.rule, r=plans[selected].rules.filter(Boolean);
  const next=r.includes(v)?r.filter(x=>x!==v):r.length<2?[...r,v]:[r[0],v];
@@ -1052,7 +1066,9 @@ addEventListener('keydown',e=>{
 function hud(){
  $('score').textContent=S.score;$('best').textContent=best;
  $('dots').textContent=S.pellets.size;
- $('time').textContent=Math.ceil(Math.max(0,180-S.time));
+ const left=Math.ceil(Math.max(0,180-S.time-1e-6));
+ $('time').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+ $('clock').classList.toggle('low',left<=30&&phase!=='plan');
  $('timebar').style.transform=`scaleX(${Math.max(0,1-S.time/180)})`;
  const total=S.wall.length-S.wall.reduce((a,b)=>a+b,0)-5;
  $('dotbar').style.transform=`scaleX(${Math.min(1,S.pellets.size/total)})`;
@@ -1065,7 +1081,10 @@ function hud(){
  const replaying=phase==='replay';
  $('teamPanel').hidden=$('ghostPanel').hidden=!planning;$('slot0').hidden=$('slot1').hidden=planning;
  $('replaybar').hidden=!replaying;$('boosts').hidden=planning||replaying;
- const plan=plans[selected];
+ const plan=plans[selected], ruled=plans.filter(p=>p.rules.some(Boolean)).length;
+ $('teams').hidden=$('rules').hidden=!advanced;document.querySelector('[data-tool=spot]').hidden=!advanced;
+ $('advanced').setAttribute('aria-expanded',advanced);
+ $('advanced').textContent=advanced?'⚙ Hide advanced rules':ruled?`⚙ Advanced rules · on for ${ruled}`:'⚙ Advanced rules · off';
  $('editName').textContent=GHOSTS[selected].name;$('editName').style.color=GHOSTS[selected].color;
  $('ghostPanel').style.setProperty('--c',GHOSTS[selected].color);
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===plan.mode));
@@ -1103,10 +1122,11 @@ function finish(){
  rec.log=S.log.slice();rec.ticks=S.tick;
  if(S.score>best){best=S.score;store.set('best',best)}
  const win=S.over==='win';
- $('endTitle').textContent=win?'RUNNER CAPTURED':'RUNNER ESCAPED';
+ const timeUp=!win&&S.time>=180;
+ $('endTitle').textContent=win?'YOU WIN':timeUp?'TIME UP · YOU LOSE':'YOU LOSE';
  $('endTitle').style.color=win?'#39ff14':'#ff6f98';
- $('endText').textContent=`Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
- $('end').hidden=false;say(win?'You win!':'The runner got away.');
+ $('endText').textContent=`${win?'Runner captured.':timeUp?'The runner survived the 3 minutes and wins.':'The runner ate every dot and wins.'} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
+ $('end').hidden=false;say(win?'You win!':timeUp?'Time up. The runner wins.':'The runner wins.');
 }
 // One fixed game step, with its on-screen effects.
 function tick(){
@@ -1131,7 +1151,7 @@ function frame(now){
   }
  }else if(phase==='ready'){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
-  if(countdown<=0){phase='play';say('Go! Catch the runner 3 times.');hud()}
+  if(countdown<=0){phase='play';say('Go! Catch the runner 3 times before the 3 minutes run out.');hud()}
  }else if(phase==='play'&&!S.over){
   for(acc+=dt;acc>=STEP&&!S.over;acc-=STEP)tick();
   if(S.over)finish();
@@ -1153,8 +1173,8 @@ function openTitle(){if(phase!=='plan')backToPlan();$('title').hidden=false}
 document.querySelector('h1').addEventListener('click',openTitle);
 $('custom').addEventListener('click',()=>{$('title').hidden=true;hud();planHelp()});
 $('how').addEventListener('click',()=>$('intro').hidden=false);
-// Quick start: ready-made team against the easier runner.
-$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('balanced');selected=unready()[0]??0;tool='draw';hud();planHelp()});
+// Quick start: no rules, against the easier runner.
+$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('none');selected=unready()[0]??0;tool='draw';hud();planHelp()});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>

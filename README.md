@@ -1,17 +1,19 @@
 # Reverse Chase
 
-A maze chase played from the ghosts' side. Plan a route for each of four ghosts, then take over up to two of them live and catch the runner 3 times.
+A maze chase played from the ghosts' side. Plan a route for each of four ghosts, then take over up to two of them live and catch the runner 3 times within 3 minutes. If the runner survives until the timer runs out, it wins and you lose.
 
 ## Play
 Open `index.html` in a browser. No install or build step. On iPad, play in landscape: a control pad sits under each thumb, and each pad can be switched between buttons and a joystick.
 
 **Draw first.** The round only starts once all four ghosts have a route. Trace from the ringed ghost along the corridors; drag back to rub out. A Loop must end on the tile it started from, or Play shows an error. Closing a loop moves you on to the next ghost.
 
-**Quick start** gives you a ready-made set of rules against the easier runner; you only draw the routes. **Plan my own team** lets you pick a team (Balanced, All attack, Defence or Routes only) and change each ghost's rules, route or spot. Maps and difficulty are at the top. An optional 90-second challenge limits drawing time.
+**Quick start** is the easier runner with no rules. **Plan my own team** keeps your own settings. Maps and difficulty are at the top. An optional 90-second challenge limits drawing time.
 
-A ghost follows its route, leaving only to react (for example, Hunter spotting the runner).
+Ghosts follow only the routes you draw, unless you steer them, give a quick command, or turn on advanced rules.
 
-## Ghost rules
+## Advanced rules (optional)
+Every ghost starts with no rules. Open **Advanced rules** to pick a preset (Balanced, All attack, Defence) or give a ghost up to two rules. A rule lets the ghost leave its route.
+
 | Rule | What the ghost does |
 |---|---|
 | Hunter | Chases when the runner comes within 6 steps |
