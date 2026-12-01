@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#05070d">
 <title>Reverse Chase</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&display=swap">
 <style>
 :root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#39ff14;--violet:#a47dff}
 *{box-sizing:border-box}
@@ -95,7 +96,7 @@ button.primary{background:linear-gradient(135deg,#3b82ff,#9b5cf6);border-color:#
  .card [data-a=undo]{grid-column:1/-1}
  .boost{flex-direction:row}.boost:not(.bar2) button{flex:1}
 }
-@media(max-width:720px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "board board" "msg msg" "pad0 pad1" "boost boost" "cards cards"}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{width:100%}.overlay{position:fixed;z-index:5}}
+@media(max-width:720px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head head" "board board" "turn turn" "msg msg" "pad0 pad1" "boost boost" "cards cards"}#turn{grid-area:turn}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}h1{width:100%}.overlay{position:fixed;z-index:5}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 
 /* Clean theme */
@@ -197,6 +198,60 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
 [data-boost]:not(:disabled){border-color:var(--green);color:var(--green)}
 .boost.bar2 .seg button[aria-pressed=false],.seg button[aria-pressed=false]{color:#86a4da;background:transparent}
 .bar i{background:linear-gradient(90deg,var(--blue),var(--green))}
+
+/* Keyboard focus, touch target sizes and phone layouts */
+h1 button{font:inherit;letter-spacing:inherit;padding:0;border:0;border-radius:4px;box-shadow:none;cursor:pointer;background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{background:none}
+.card .top{width:100%;background:none;border:0;padding:0;box-shadow:none;font:inherit;color:inherit}
+.card .info{overflow:hidden}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+#scrub{pointer-events:auto;cursor:pointer;min-height:24px}
+.card button,.card .cmds button,.seg button,.pair button,header button,header select{min-height:24px}
+.turn{display:none}
+@media(pointer:coarse) and (min-height:700px){.card .cmds button,.seg button,.pair button{min-height:36px}header button,header select,.card .main{min-height:40px}}
+@media(orientation:portrait) and (max-width:720px){
+ main{gap:5px}
+ h1{width:auto;font-size:16px}
+ header{padding:5px 8px;gap:5px 8px}.stat{min-width:0}.stat.clock{min-width:80px}.stat.clock b{font-size:22px}
+ .slot{padding:5px;gap:4px}.slot .portrait canvas{display:none}.slot small{display:none}
+ .input{height:140px}.pad{grid-template-columns:repeat(3,minmax(0,44px));grid-auto-rows:44px}.stick{width:136px;height:136px}
+ .boost{flex-direction:row;flex-wrap:wrap}.boost:not(.bar2) button{flex:1;padding:7px 3px;font-size:12px}
+ .card{padding:4px}
+ .turn{display:block;margin:0;font-size:12px;color:#86a4da;text-align:center;width:100%}
+}
+/* Upright tablets: the pads and boosts sit directly under the maze. */
+@media(orientation:portrait) and (min-width:721px){main{grid-template-areas:"head head head" "board board board" "msg msg msg" "pad0 boost pad1" "cards cards cards"}}
+/* Phones held sideways: maze in the middle, a pad each side, everything on one screen. */
+@media(orientation:landscape) and (max-height:520px){
+ main{max-width:none;gap:3px 6px;padding-top:3px;padding-bottom:3px;grid-template-columns:150px minmax(0,1fr) 150px;grid-template-areas:"head head head" "pad0 board pad1" "pad0 board boost" "pad0 msg boost" "cards cards cards";grid-template-rows:auto auto auto auto auto;align-items:start}
+ header{padding:2px 8px;flex-wrap:nowrap;gap:8px;min-width:0}h1{font-size:14px}h1 button{white-space:nowrap}
+ .stat{min-width:0;font-size:9px}.stat b,.stat.clock b{font-size:14px;line-height:1.1}.stat.clock{min-width:56px}.stat .bar{display:none}.pips{height:14px}.pips i{width:9px;height:9px}
+ header button,header select{padding:2px 8px;font-size:12px;min-width:0;white-space:nowrap}
+ #cards{grid-template-columns:repeat(4,minmax(0,1fr))}h1{width:auto}.turn{display:none!important}
+ .stage{align-self:start}
+ .stage{max-width:calc((100vh - 128px)*31/17);max-width:calc((100dvh - 128px)*31/17)}
+ #board{border-radius:8px}
+ #msg{min-height:14px;font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .slot{padding:3px;gap:3px;border-radius:12px;align-self:start;justify-content:flex-start}.slot .portrait canvas,.slot small{display:none}.portrait{margin:0}.portrait b{font-size:12px}
+ .seg button{padding:2px;font-size:11px}
+ .input{height:134px}.pad{grid-template-columns:repeat(3,42px);grid-auto-rows:42px;gap:3px}.stick{width:130px;height:130px}
+ .side{padding:5px;gap:4px;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow:auto;align-self:start;border-radius:12px}
+ .side h3{font-size:12px}.side small{font-size:9px}.choice{padding:3px 6px}.choice span{display:none}.pair button,.side .seg button{padding:3px 1px;font-size:11px}
+ .boost:not(.bar2){flex-direction:column;gap:3px;align-self:start}.boost:not(.bar2) button{flex:none;padding:3px;font-size:11px;min-height:26px}
+ #cards{gap:5px}.card{display:block;padding:3px;border-radius:10px}.card .top{flex-direction:row;font-size:11px;gap:4px}.card .top canvas{width:16px!important;height:16px!important}
+ main:not(.planning) .card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 4px;align-items:center}main:not(.planning) .card .top{width:auto}
+ .card .info{display:none}.card .main{margin:0;padding:2px;font-size:11px}.card .cmds{margin-top:2px;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:0}.card .cmds button{padding:0;font-size:10px;border-radius:6px}
+ main.planning .card .mini{width:60%;margin:0 auto}
+ .boost.bar2{grid-area:cards;flex-direction:row}
+ main.replaying #cards{display:none}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:760px){
+ main{grid-template-columns:126px minmax(0,1fr) 126px}
+ header .stat:nth-of-type(3),header .stat:nth-of-type(5){display:none}header{gap:4px}h1{font-size:11px;letter-spacing:.02em}
+ .boost:not(.bar2) button{font-size:9.5px;white-space:nowrap;overflow:hidden}
+ .pad{grid-template-columns:repeat(3,36px);grid-auto-rows:40px}.stick{width:116px;height:116px}.stick .knob{width:52px;height:52px;margin:-26px}
+ .stage{max-width:100%}.card .top canvas{display:none}
+}
 </style>
 </head>
 <body>
@@ -209,16 +264,16 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <p style="font-size:14px">You draw a route for all four ghosts, then the chase begins.</p>
  <button class="link" id="how">How to play</button>
 </div>
- <div class="overlay" id="intro" hidden><div class="panel">
+ <div class="overlay" id="intro" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose. Its dots come back if it eats them all.</li></ol>
+  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started. With a keyboard, focus the maze and use the arrow keys.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose. Its dots come back if it eats them all.</li></ol>
   <p>Ghosts follow only your routes. Optional <b>Advanced rules</b> let them leave to react: <b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
   <p>You start with 1000 points to spend on boosts. Control pads can use buttons or a joystick.</p>
   <button class="primary" id="gotit">Got it</button>
  </div></div>
 <main class="planning">
 <header class="panel">
- <h1>REVERSE CHASE</h1>
+ <h1><button id="home" aria-label="Reverse Chase, back to the title screen">REVERSE CHASE</button></h1>
  <div class="stat">Score<b id="score">0</b></div>
  <div class="stat">Catches<span class="pips" id="catches" role="img"><i></i><i></i><i></i></span></div>
  <div class="stat">Dots<b id="dots">0</b><span class="bar"><i id="dotbar"></i></span></div>
@@ -231,13 +286,13 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <button id="pause">Pause</button>
 </header>
 <div class="stage" id="stage">
- <canvas id="board" aria-label="Maze"></canvas>
+ <canvas id="board" tabindex="0" role="application" aria-label="Maze. While planning, the arrow keys draw the selected ghost's route one tile at a time."></canvas>
  <div class="overlay" id="count" hidden></div>
- <div class="overlay" id="quit" role="alertdialog" hidden><div class="panel">
+ <div class="overlay" id="quit" role="alertdialog" aria-modal="true" aria-label="Quit this round?" hidden><div class="panel">
   <h2>QUIT THIS ROUND?</h2><p>The round is paused. Quitting loses its progress.</p>
   <button class="primary" id="keep">Keep playing</button><button id="quitYes">Quit round</button>
  </div></div>
- <div class="overlay" id="error" role="alertdialog" hidden><div class="panel">
+ <div class="overlay" id="error" role="alertdialog" aria-labelledby="errorTitle" aria-describedby="errorText" hidden><div class="panel">
   <h2 id="errorTitle" style="color:#ff5c7a">ROUTE ERROR</h2><p id="errorText"></p>
   <button class="primary" id="errorOk">Fix route</button>
  </div></div>
@@ -247,6 +302,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  </div></div>
 </div>
 <div id="msg" role="status"></div>
+<p class="turn" id="turn">Turn your phone sideways for a bigger maze.</p>
 <div class="row" id="cards"></div>
 <div class="side panel" id="teamPanel">
  <h3>1 · Draw routes</h3>
@@ -259,6 +315,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
   <button class="choice" data-team="balanced">Balanced<span>A bit of everything</span></button>
   <button class="choice" data-team="attack">All attack<span>Everyone hunts</span></button>
   <button class="choice" data-team="defend">Defence<span>Guard the power cells</span></button>
+  <button id="teamUndo" hidden>Bring back my rules</button>
  </div>
  <label><input type="checkbox" id="timer"> 90-second challenge</label>
 </div>
@@ -286,7 +343,7 @@ h1,#title h2{background:linear-gradient(90deg,var(--blue),#1fb4ff 45%,var(--gree
  <b>REPLAY</b>
  <button id="rplay">Pause</button><button id="rrestart">Restart</button>
  <div class="seg" role="group" aria-label="Replay speed"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button></div>
- <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay progress" tabindex="-1">
+ <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay position">
  <button id="rexit">Done</button>
 </div>
 <div class="slot panel" id="slot1"></div>
@@ -615,18 +672,18 @@ function loadPlans(){
   if(!saved||!Array.isArray(saved.all))return;
   MAPS.forEach((m,n)=>{
    const wall=makeMaze(m), open=k=>Number.isInteger(k)&&k>=0&&k<W*H&&!wall[k];
-   (saved.all[n]||[]).slice(0,4).forEach((p,i)=>{
+   (Array.isArray(saved.all[n])?saved.all[n]:[]).slice(0,4).forEach((p,i)=>{
     if(!p)return;
     const pl=allPlans[n][i];let at=GHOSTS[i].spawn;
     const joined=Array.isArray(p.points)&&p.points.length<=600&&p.points.every(k=>{const ok=open(k)&&Math.abs(X(k)-X(at))+Math.abs(Y(k)-Y(at))===1;at=k;return ok});
     if(joined)pl.points=p.points.slice();
     if(['loop','bounce','once'].includes(p.mode))pl.mode=p.mode;
     if(Array.isArray(p.waits))pl.waits=p.waits.filter(k=>k===GHOSTS[i].spawn||pl.points.includes(k));
-    if(Array.isArray(p.rules))pl.rules=[0,1].map(j=>RULES[p.rules[j]]?p.rules[j]:'');
+    if(Array.isArray(p.rules))pl.rules=[0,1].map(j=>Object.hasOwn(RULES,p.rules[j])?p.rules[j]:'');
     if(open(p.spot))pl.spot=p.spot;
    });
   });
-  if(MAPS[saved.map])map=saved.map;
+  if(Number.isInteger(saved.map)&&saved.map>=0&&saved.map<MAPS.length)map=saved.map;
   if(saved.level==='easy'||saved.level==='hard')$('level').value=saved.level;
  }catch(e){}
 }
@@ -634,6 +691,9 @@ loadPlans();plans=allPlans[map];$('map').value=map;
 let S=newGame(map,plans,$('level').value), phase='plan', selected=0, sealing=false, painting=false, last=0, countdown=0;
 let tool='draw', planLeft=PLAN_TIME, acc=0, speed=1, rec=null, replayAt=0, replayPaused=false;
 let best=0;try{best=+(store.get('best')||localStorage.getItem('ghost-command-best'))||0}catch(e){}
+if(!Number.isFinite(best)||best<0)best=0;
+const font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&display=swap';document.head.append(font);
+let version=0, cursor=null, drawn=-1, teamBefore=null, scrubbing=false, seen=!!store.get('seen');
 const say=t=>$('msg').textContent=t;
 const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: start on the ringed ghost and drag along the corridors.`,wait:`Tap a point on ${GHOSTS[selected].name}'s route to add or remove a 3 second wait.`,spot:`Tap where ${GHOSTS[selected].name} should ambush or guard.`}[tool]);
 
@@ -741,22 +801,27 @@ function draw(){
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.fill();
  }
  const planned=phase==='plan';
- S.ghosts.forEach((g,i)=>{
-  if(planned&&i===selected)return;
-  ctx.globalAlpha=planned?.7:.25;
-  drawLoop(ctx,T,g.loop,GHOSTS[i].color,planned?4:3,(i-1.5)*3,g.closed);
- });
  if(planned){
-  // The route being edited: a solid glowing line down the middle of the corridor.
-  const g=S.ghosts[selected], color=GHOSTS[selected].color;
-  ctx.globalAlpha=.25;drawLoop(ctx,T,g.loop,color,T*.55,0,g.closed);
-  ctx.globalAlpha=1;drawLoop(ctx,T,g.loop,color,T*.2,0,g.closed);
+  // Routes only change when they are edited, so they are drawn once and reused.
+  const key=version+':'+selected;
+  if(routeKey!==key){
+   routeKey=key;const c=routeLayer.getContext('2d');c.clearRect(0,0,routeLayer.width,routeLayer.height);
+   S.ghosts.forEach((g,i)=>{if(i===selected)return;c.globalAlpha=.7;drawLoop(c,T,g.loop,GHOSTS[i].color,4,(i-1.5)*3,g.closed)});
+   // The route being edited: a solid glowing line down the middle of the corridor.
+   const g=S.ghosts[selected], color=GHOSTS[selected].color;
+   c.globalAlpha=.25;drawLoop(c,T,g.loop,color,T*.55,0,g.closed);
+   c.globalAlpha=1;drawLoop(c,T,g.loop,color,T*.2,0,g.closed);
+  }
+  ctx.drawImage(routeLayer,0,0);
+  const color=GHOSTS[selected].color;
   if(painting&&tip){
    const k=lastTile(), dx=tip[0]-X(k), dy=tip[1]-Y(k), len=Math.hypot(dx,dy), cut=len>.6?.6/len:1;
    ctx.strokeStyle=color;ctx.lineWidth=T*.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo((X(k)+.5)*T,(Y(k)+.5)*T);ctx.lineTo((X(k)+dx*cut+.5)*T,(Y(k)+dy*cut+.5)*T);ctx.stroke();
    ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc((tip[0]+.5)*T,(tip[1]+.5)*T,T*.5,0,7);ctx.stroke();ctx.globalAlpha=1;
   }
- }
+  if(cursor!==null&&tool!=='draw'&&document.activeElement===board){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(X(cursor)*T+3,Y(cursor)*T+3,T-6,T-6)}
+ }else S.ghosts.forEach((g,i)=>{ctx.globalAlpha=.25;drawLoop(ctx,T,g.loop,GHOSTS[i].color,3,(i-1.5)*3,g.closed)});
+ ctx.globalAlpha=1;
  S.ghosts.forEach((g,i)=>{
   const own=phase!=='plan'||i===selected;ctx.globalAlpha=own?1:.45;
   for(const k of g.waits){
@@ -801,18 +866,21 @@ function draw(){
  ctx.textAlign='center';ctx.font='700 30px "Outfit",system-ui';
  for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*2);ctx.lineWidth=5;ctx.strokeStyle='#05060d';ctx.strokeText(p.text,p.x,p.y);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}
  ctx.globalAlpha=1;
- cards.forEach((el,i)=>{
+ if(planned&&drawn!==version)cards.forEach((el,i)=>{
   const c=el.querySelector('.mini').getContext('2d'), g=S.ghosts[i], [x,y]=pos(g);
   c.drawImage(wallLayer(8),0,0);
   drawLoop(c,8,g.loop,GHOSTS[i].color,3,0,g.closed);
   c.fillStyle=GHOSTS[i].color;c.beginPath();c.arc((x+.5)*8,(y+.5)*8,5,0,7);c.fill();
  });
+ if(planned)drawn=version;
 }
+const routeLayer=document.createElement('canvas');routeLayer.width=W*T;routeLayer.height=H*T;
+let routeKey='';
 
 /* ---------- ghost cards ---------- */
 const cards=GHOSTS.map((g,i)=>{
  const el=document.createElement('div');el.className='card panel';el.style.setProperty('--c',g.color);
- el.innerHTML=`<div class="top"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></div><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button class="main" data-a="main"></button><div class="cmds">${[['chase','Chase'],['cut','Cut off'],['hold','Hold'],['return','Route']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
+ el.innerHTML=`<button type="button" class="top" aria-label="${g.name}, ghost ${i+1}"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></button><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button class="main" data-a="main"></button><div class="cmds">${[['chase','Chase'],['cut','Cut off'],['hold','Hold'],['return','Route']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
  $('cards').append(el);
  drawGhost(el.querySelector('canvas').getContext('2d'),34,34,66,g.color,3,false);
  el.addEventListener('click',e=>{
@@ -821,7 +889,7 @@ const cards=GHOSTS.map((g,i)=>{
    selected=i;sealing=false;
    hud();planHelp();
   }else if(cmd)command(i,cmd);
-  else if(a==='main'||!e.target.closest('button'))toggle(i);
+  else if(a==='main'||e.target.closest('.top')||!e.target.closest('button'))toggle(i);
  });
  return el;
 });
@@ -839,7 +907,10 @@ function steer(slot,d){if(live()||phase==='pause')act(S,['steer',slot,d])}
   <div class="stick" aria-label="Joystick"><i style="left:50%;top:11%">▲</i><i style="left:11%;top:50%">◀</i><i style="left:50%;top:89%">▼</i><i style="left:89%;top:50%">▶</i><div class="knob"></div></div>
  </div>`;
  const pad=box.querySelector('.pad'), stick=box.querySelector('.stick'), knob=box.querySelector('.knob');
- pad.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();steer(s,+b.dataset.d)}));
+ pad.querySelectorAll('[data-d]').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();steer(s,+b.dataset.d)});
+  b.addEventListener('click',e=>{if(e.detail===0)steer(s,+b.dataset.d)});
+ });
  // Each stick tracks its own finger, so two people can steer at once.
  let finger=null;
  const move=e=>{
@@ -863,7 +934,7 @@ function steer(slot,d){if(live()||phase==='pause')act(S,['steer',slot,d])}
 let shown=[null,null];
 function portraits(){
  [0,1].forEach(s=>{
-  const i=S.ghosts.findIndex(g=>g.slot===s);
+  const i=S.over?-1:S.ghosts.findIndex(g=>g.slot===s);
   if(shown[s]===i)return;shown[s]=i;
   const box=$('slot'+s), c=box.querySelector('.portrait canvas').getContext('2d'), g=GHOSTS[i];
   c.clearRect(0,0,144,144);c.globalAlpha=g?1:.22;
@@ -905,7 +976,17 @@ document.querySelectorAll('[data-boost]').forEach(b=>b.addEventListener('click',
 function savePlans(){
  store.set('plans',JSON.stringify({map,level:$('level').value,all:allPlans.map(list=>list.map(({strokes,...pl})=>pl))}));
 }
-function refreshPlans(){S=newGame(map,plans,$('level').value);shown=[null,null];savePlans();hud()}
+function refreshPlans(){S=newGame(map,plans,$('level').value);version++;shown=[null,null];savePlans();hud()}
+// Another tab saved: take its routes so this tab cannot overwrite them with old ones.
+addEventListener('storage',e=>{
+ if(e.key!=='reverse-chase-plans'&&e.key!==null)return;
+ const here=map, level=$('level').value, old=allPlans.map(list=>list.map(pl=>({points:pl.points.join(),strokes:pl.strokes})));
+ allPlans.forEach(list=>list.forEach(pl=>{delete pl.strokes;Object.assign(pl,blankPlan())}));
+ loadPlans();map=here;$('level').value=level;
+ allPlans.forEach((list,n)=>list.forEach((pl,i)=>{if(pl.points.join()===old[n][i].points)pl.strokes=old[n][i].strokes}));
+ teamBefore=null;
+ if(phase==='plan'&&!painting){S=newGame(map,plans,level);version++;shown=[null,null];hud()}
+});
 
 /* ---------- team presets and ghost settings ---------- */
 const TEAMS={
@@ -913,7 +994,15 @@ const TEAMS={
  attack:[['hunter','cutter'],['hunter','cutter'],['hunter','cutter'],['cutter','hunter']],
  defend:[['guard',''],['ambusher','hunter'],['guard',''],['ambusher','hunter']],
  none:[['',''],['',''],['',''],['','']]};
-function useTeam(name){plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans()}
+function useTeam(name){
+ const mine=plans.some(p=>p.rules.some(Boolean))&&!teamNow();
+ if(mine)teamBefore={map,rules:plans.map(p=>[...p.rules])};
+ plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans();
+}
+$('teamUndo').addEventListener('click',()=>{
+ if(!teamBefore||teamBefore.map!==map)return;
+ plans.forEach((pl,i)=>pl.rules=[...teamBefore.rules[i]]);teamBefore=null;refreshPlans();say('Your rules are back.');
+});
 const teamNow=()=>Object.keys(TEAMS).find(n=>TEAMS[n].every((r,i)=>r.join()===plans[i].rules.join()));
 let advanced=false;
 $('advanced').addEventListener('click',()=>{advanced=!advanced;if(!advanced&&tool==='spot'){tool='draw';planHelp()}hud()});
@@ -921,20 +1010,24 @@ document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{
  const v=b.dataset.rule, r=plans[selected].rules.filter(Boolean);
  const next=r.includes(v)?r.filter(x=>x!==v):r.length<2?[...r,v]:[r[0],v];
- plans[selected].rules=[next[0]||'',next[1]||''];refreshPlans();
+ plans[selected].rules=[next[0]||'',next[1]||''];teamBefore=null;refreshPlans();
  say(next.includes(v)&&(v==='guard'||v==='ambusher')?`Tap “Spot”, then the maze, to choose where ${GHOSTS[selected].name} ${v==='guard'?'guards':'waits'}.`:'Number 1 is tried first.');
 }));
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{plans[selected].mode=b.dataset.mode;plans[selected].waits=[];refreshPlans()}));
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;planHelp();hud()}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{plans[selected].mode=b.dataset.mode;pruneWaits(selected,plans[selected]);refreshPlans();routeStatus()}));
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.tool;cursor=null;planHelp();hud()}));
 $('errorOk').addEventListener('click',()=>{$('error').hidden=true;routeStatus()});
 // Each stroke saves the route as it was, so Undo also brings back rubbed-out tiles.
 const pruneWaits=(i,pl)=>pl.waits=pl.waits.filter(k=>k===GHOSTS[i].spawn||pl.points.includes(k));
 $('undo').addEventListener('click',()=>{
  const pl=plans[selected], strokes=pl.strokes||[], before=strokes.pop();
- if(before)pl.points=before;else pl.points.pop();
+ if(before){pl.points=before.points;pl.waits=before.waits}else pl.points.pop();
  pruneWaits(selected,pl);refreshPlans();routeStatus();
 });
-$('clear').addEventListener('click',()=>{plans[selected].strokes=[];plans[selected].points=[];plans[selected].waits=[];refreshPlans()});
+const remember=pl=>(pl.strokes||(pl.strokes=[])).push({points:pl.points.slice(),waits:pl.waits.slice()});
+$('clear').addEventListener('click',()=>{
+ const pl=plans[selected];if(!pl.points.length&&!pl.waits.length)return;
+ remember(pl);pl.points=[];pl.waits=[];refreshPlans();say(`${GHOSTS[selected].name}'s route cleared. Undo brings it back.`);
+});
 $('timer').checked=store.get('timer')==='1';
 $('timer').addEventListener('change',()=>{store.set('timer',$('timer').checked?'1':'0');planLeft=PLAN_TIME;hud();say($('timer').checked?'Challenge on: draw all four routes in 90 seconds.':'Timer off.')});
 function tileAt(e){
@@ -989,7 +1082,7 @@ function trace(e){
   const pl=plans[selected], g=S.ghosts[selected];
   pruneWaits(selected,pl);
   // Update only this route while the finger is down.
-  g.loop=buildLoop(S,GHOSTS[selected].spawn,pl.points,pl.mode);g.closed=pl.mode==='loop'&&!isOpen(selected,pl);
+  g.loop=buildLoop(S,GHOSTS[selected].spawn,pl.points,pl.mode);g.closed=pl.mode==='loop'&&!isOpen(selected,pl);version++;
   routeStatus();
  }
 }
@@ -1001,7 +1094,7 @@ function startStroke(e){
   say(plans[selected].points.length?`Start drawing from the end of ${GHOSTS[selected].name}'s route (the ringed tile).`:`Start drawing from ${GHOSTS[selected].name} (the ringed ghost).`);
   return false;
  }
- const pl=plans[selected];(pl.strokes||(pl.strokes=[])).push(pl.points.slice());
+ remember(plans[selected]);
  finger=null;trace(e);return true;
 }
 function routeStatus(){
@@ -1021,7 +1114,7 @@ function showError(list,timeUp){
  $('errorTitle').textContent=timeUp?'TIME UP':open.length?'ROUTE ERROR':'DRAW FIRST';
  $('errorText').textContent=parts.join(' ');
  $('errorOk').textContent=missing.length?'Draw routes':'Fix route';
- $('title').hidden=true;$('error').hidden=false;
+ $('title').hidden=true;$('error').hidden=false;$('errorOk').focus();
  say(parts.join(' '));hud();
 }
 // After lifting the finger on a closed loop, move on to the next ghost without a route.
@@ -1046,19 +1139,36 @@ function tapPlan(k){
   refreshPlans();
  }
 }
+// The arrow keys draw one tile at a time, or move a marker for Wait and Spot.
+function planKey(d){
+ const from=tool==='draw'?lastTile():cursor??(cursor=GHOSTS[selected].spawn);
+ const x=X(from)+DIRS[d][0], y=Y(from)+DIRS[d][1], k=K(x,y), name=GHOSTS[selected].name;
+ if(x<0||y<0||x>=W||y>=H||S.wall[k]){say(`There is a wall that way.`);return}
+ if(tool!=='draw'){cursor=k;say(`Marker at column ${x+1}, row ${y+1}${S.ghosts[selected].loop.includes(k)?', on the route':''}. Press Enter to place.`);return}
+ const pl=plans[selected];remember(pl);extend(k);pruneWaits(selected,pl);refreshPlans();
+ if(pl.mode==='loop'&&k===GHOSTS[selected].spawn&&pl.points.length)strokeDone();
+ else say(`${name}: ${pl.points.length} tiles, now at column ${x+1}, row ${y+1}.${pl.mode==='loop'?' Return to the start to close the loop.':''}`);
+}
+// BUG-03: only the finger that started the line may move or end it.
+let painter=null;
 board.addEventListener('pointerdown',e=>{
+ if(painting)return;
  const k=tileAt(e);
  if(phase==='plan'){
-  if(tool==='draw'){e.preventDefault();painting=startStroke(e);if(painting)board.setPointerCapture(e.pointerId)}
+  if(tool==='draw'){e.preventDefault();painting=startStroke(e);if(painting){painter=e.pointerId;board.setPointerCapture(e.pointerId)}}
   else tapPlan(k);
  }
  else if(sealing&&k>=0){
+  if(phase!=='play'){say('Resume the round before placing the seal.');return}
   if(act(S,['boost','seal',k])){sealing=false;say('Section sealed for 8 seconds.')}else say('Nothing to seal there. Tap a corridor.');
   hud();
  }
 });
-board.addEventListener('pointermove',e=>{if(painting&&phase==='plan')trace(e)});
-['pointerup','pointercancel'].forEach(n=>board.addEventListener(n,()=>{const was=painting;painting=false;tip=null;if(was&&phase==='plan'){refreshPlans();strokeDone()}}));
+board.addEventListener('pointermove',e=>{if(painting&&e.pointerId===painter&&phase==='plan')trace(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>board.addEventListener(n,e=>{
+ if(!painting||e.pointerId!==painter)return;
+ painting=false;painter=null;tip=null;if(phase==='plan'){refreshPlans();strokeDone()}
+}));
 
 function startRound(){
  const left=unready();
@@ -1094,10 +1204,18 @@ $('again').addEventListener('click',startRound);
 $('watch').addEventListener('click',startReplay);
 $('rrestart').addEventListener('click',startReplay);
 $('rplay').addEventListener('click',()=>{if(S.over){startReplay();return}replayPaused=!replayPaused;hud()});
+function seek(to){
+ const paused=replayPaused;
+ if(to<S.tick){S=newGame(rec.map,rec.plans,rec.level);replayAt=0;shown=[null,null]}
+ while(!S.over&&S.tick<to)advanceReplay();
+ S.events.length=0;replayPaused=paused;acc=0;sparks=[];pops=[];hud();
+}
+$('scrub').addEventListener('input',()=>scrubbing=true);
+$('scrub').addEventListener('change',()=>{scrubbing=false;if(phase==='replay'&&rec)seek(Math.round($('scrub').value/1000*rec.ticks))});
 $('rexit').addEventListener('click',()=>{
  // Jump to the end of the recording so the result card matches the real round.
  while(!S.over)advanceReplay();
- S.events.length=0;phase='done';$('end').hidden=false;hud();
+ S.events.length=0;phase='done';scrubbing=false;$('end').hidden=false;say(outcome());hud();
 });
 document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.speed;hud()}));
 function advanceReplay(){
@@ -1113,8 +1231,13 @@ $('pause').addEventListener('click',e=>{
  if(phase==='play'&&!S.over){phase='pause';say('Paused.')}else if(phase==='pause'){phase='play';say('Resumed.')}
  hud();
 });
-$('help').addEventListener('click',()=>{if(phase==='play'&&!S.over){phase='pause';say('Paused.');hud()}$('intro').hidden=false});
-$('gotit').addEventListener('click',()=>{$('intro').hidden=true;store.set('seen','1')});
+let opener=null;
+function openHelp(){if(!$('quit').hidden)return;if(phase==='play'&&!S.over){phase='pause';say('Paused.');hud()}opener=document.activeElement;$('intro').hidden=false;$('gotit').focus()}
+function closeHelp(){$('intro').hidden=true;seen=true;store.set('seen','1');if(opener&&opener.offsetParent&&opener!==document.body)opener.focus();else $('gotit').blur()}
+$('help').addEventListener('click',openHelp);
+$('gotit').addEventListener('click',closeHelp);
+// While a dialog is open nothing in the game moves and keys stay inside it.
+const dialog=()=>['intro','quit','error'].map($).find(d=>!d.hidden);
 $('level').addEventListener('change',()=>{if(phase==='plan')refreshPlans()});
 // Each map keeps its own routes.
 $('map').addEventListener('change',()=>{if(phase!=='plan')return;map=+$('map').value;plans=allPlans[map];sealing=false;refreshPlans();planHelp()});
@@ -1122,14 +1245,37 @@ $('map').addEventListener('change',()=>{if(phase!=='plan')return;map=+$('map').v
 const KEYS={KeyW:[0,0],KeyA:[0,1],KeyS:[0,2],KeyD:[0,3],ArrowUp:[1,0],ArrowLeft:[1,1],ArrowDown:[1,2],ArrowRight:[1,3]};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(!$('quit').hidden){if(e.code==='Escape')keepPlaying();return}
- if(KEYS[e.code]){e.preventDefault();steer(...KEYS[e.code])}
+ const open=dialog();
+ if(open){
+  if(e.code==='Escape'){e.preventDefault();open.id==='quit'?keepPlaying():open.id==='intro'?closeHelp():$('errorOk').click()}
+  else if(e.key==='Tab'){
+   const items=[...open.querySelectorAll('button')], at=items.indexOf(document.activeElement);
+   e.preventDefault();items[(at+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+  }
+  return;
+ }
+ if(!$('title').hidden)return;
+ const el=document.activeElement;
+ if(phase==='plan'){
+  if(el!==board)return;
+  if(KEYS[e.code]){e.preventDefault();planKey(KEYS[e.code][1])}
+  else if(e.code==='Enter'){e.preventDefault();if(tool==='draw')strokeDone();else tapPlan(cursor??GHOSTS[selected].spawn)}
+  return;
+ }
+ // Lists, sliders and buttons reached with the keyboard keep their normal keys.
+ if(el&&(el.tagName==='SELECT'||el.tagName==='INPUT'))return;
+ if(e.code==='Space'){
+  if(el&&el.tagName==='BUTTON'&&el.matches(':focus-visible'))return;
+  e.preventDefault();if(!e.repeat&&(phase==='play'||phase==='pause'||phase==='replay'))$('pause').click();
+ }
+ else if(KEYS[e.code]){if(inRound()){e.preventDefault();steer(...KEYS[e.code])}}
  else if(/^Digit[1-4]$/.test(e.code))toggle(+e.code[5]-1);
  else if(e.code==='KeyZ')boost('slow');
  else if(e.code==='KeyX')boost('speed');
  else if(e.code==='KeyC')boost('seal');
- else if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('pause').click()}
 });
+// BUG-15: leaving the page in the middle of a round asks first.
+addEventListener('beforeunload',e=>{if(inRound()){e.preventDefault();e.returnValue=''}});
 
 function hud(){
  $('score').textContent=S.score;$('best').textContent=best;
@@ -1162,20 +1308,24 @@ function hud(){
  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
  document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed===speed));
  $('rplay').textContent=S.over?'Again':replayPaused?'Play':'Pause';
- $('scrub').value=rec&&rec.ticks?1000*S.tick/rec.ticks:0;
+ if(!scrubbing)$('scrub').value=rec&&rec.ticks?1000*S.tick/rec.ticks:0;
+ document.querySelector('main').classList.toggle('replaying',replaying);
+ $('teamUndo').hidden=!teamBefore||teamBefore.map!==map;
+
  $('pause').textContent=phase==='pause'?'Resume':'Pause';
  $('pause').hidden=planning||phase==='ready'||replaying||!!S.over;
  $('map').hidden=$('level').hidden=!planning;
  cards.forEach((el,i)=>{
   const g=S.ghosts[i], main=el.querySelector('[data-a=main]');
-  el.classList.toggle('sel',planning&&selected===i);el.classList.toggle('on',g.slot>=0);
-  const label=g.slot>=0?'Release':'🎮 Steer';
-  main.hidden=planning||replaying;el.querySelector('.mini').hidden=!planning;
+  el.classList.toggle('sel',planning&&selected===i);el.classList.toggle('on',g.slot>=0&&!S.over);
+  const label=g.slot>=0&&!S.over?'Release':'🎮 Steer';
+  main.hidden=planning||replaying;main.disabled=!!S.over;el.querySelector('.mini').hidden=!planning;
   const rules=g.rules.map(r=>RULES[r]).join(' → ')||'Route only';
   const doing=g.slot>=0?'You are steering':g.out?'Returning':g.cmd?({hold:'Holding',chase:'Chasing',cut:'Cutting off',return:'On route'})[g.cmd]:({route:'On route',chase:'Chasing',cut:'Cutting off',ambusher:'In ambush',guard:'Guarding',flee:'Retreating'})[g.act];
-  el.querySelector('.info').textContent=planning?(ready(i)?`✓ ${rules}`:plans[i].points.length?'Loop not closed':'Draw a route'):phase==='ready'?rules:doing;
+  el.querySelector('.info').textContent=planning?(ready(i)?`✓ ${rules}`:plans[i].points.length?'Loop not closed':'Draw a route'):S.over?'Round over':phase==='ready'?rules:doing;
+  el.querySelector('.top').setAttribute('aria-pressed',planning?selected===i:g.slot>=0);
   const cmds=el.querySelector('.cmds');cmds.hidden=planning||replaying;
-  cmds.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd));
+  cmds.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd);b.disabled=!!S.over});
   if(main.textContent!==label)main.textContent=label;
  });
  document.querySelectorAll('[data-boost]').forEach(b=>{
@@ -1186,6 +1336,7 @@ function hud(){
  portraits();
 }
 function shake(){const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')}
+const outcome=()=>S.over==='win'?'You win!':'Time up. The runner wins.';
 const resultText=()=>S.over==='win'?'Runner captured.':'The runner survived the 3 minutes and wins.';
 function finish(){
  sealing=false;
@@ -1195,7 +1346,7 @@ function finish(){
  $('endTitle').textContent=win?'YOU WIN':'TIME UP · YOU LOSE';
  $('endTitle').style.color=win?'#39ff14':'#ff6f98';
  $('endText').textContent=`${resultText()} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
- $('end').hidden=false;say(win?'You win!':'Time up. The runner wins.');
+ $('end').hidden=false;say(outcome());
 }
 // One fixed game step, with its on-screen effects.
 function tick(){
@@ -1213,20 +1364,23 @@ function frame(now){
  const dt=Math.min((now-last)/1000||0,.25);last=now;
  if(phase!=='pause')effects(Math.min(dt,.05));
  if(!$('title').hidden)titleArt();
+ // Everything behind the title screen is out of reach of Tab and screen readers.
+ const main=document.querySelector('main');if(main.inert!==!$('title').hidden)main.inert=!$('title').hidden;
+ const held=!!dialog();
  if(phase==='plan'&&$('timer').checked&&$('intro').hidden&&$('title').hidden&&$('error').hidden){
   planLeft-=dt;$('start').textContent=`▶ Play (${Math.max(0,Math.ceil(planLeft))})`;
   if(planLeft<=0){
    planLeft=PLAN_TIME;
    if(unready().length)showError(unready(),true);else startRound();
   }
- }else if(phase==='ready'){
+ }else if(phase==='ready'&&!held){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
   if(countdown<=0){phase='play';say('Go! Catch the runner 3 times before the 3 minutes run out.');hud()}
- }else if(phase==='play'&&!S.over){
+ }else if(phase==='play'&&!S.over&&!held){
   for(acc+=dt;acc>=STEP&&!S.over;acc-=STEP)tick();
   if(S.over)finish();
   hud();
- }else if(phase==='replay'&&!replayPaused&&!S.over){
+ }else if(phase==='replay'&&!replayPaused&&!S.over&&!held){
   for(acc+=dt*speed;acc>=STEP&&!S.over;acc-=STEP)tick();
   if(S.over)say(`Replay finished. ${resultText()}`);
   hud();
@@ -1240,11 +1394,12 @@ function titleArt(){
  glow(parade,730,120,80,'#39ff14',.45);drawRunner(parade,730,120,100,3,clock);
 }
 function openTitle(){if(inRound()){askQuit(true);return}if(phase!=='plan')backToPlan();$('title').hidden=false}
-document.querySelector('h1').addEventListener('click',openTitle);
-$('custom').addEventListener('click',()=>{$('title').hidden=true;hud();planHelp()});
-$('how').addEventListener('click',()=>$('intro').hidden=false);
-// Quick start: no rules, against the easier runner.
-$('quick').addEventListener('click',()=>{$('title').hidden=true;$('level').value='easy';useTeam('none');selected=unready()[0]??0;tool='draw';hud();if(unready().length)planHelp();else say('Your saved routes are ready. Press Play.')});
+$('home').addEventListener('click',openTitle);
+const leaveTitle=()=>{$('title').hidden=true;document.querySelector('main').inert=false;if(!seen)openHelp()};
+$('custom').addEventListener('click',()=>{leaveTitle();hud();planHelp()});
+$('how').addEventListener('click',openHelp);
+// Quick start: the easier runner. Rules saved earlier are left as they are.
+$('quick').addEventListener('click',()=>{leaveTitle();$('level').value='easy';selected=unready()[0]??0;tool='draw';refreshPlans();const ruled=plans.some(p=>p.rules.some(Boolean));if(unready().length)planHelp();else say(ruled?'Your saved routes and rules are ready. Press Play.':'Your saved routes are ready. Press Play.')});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>
