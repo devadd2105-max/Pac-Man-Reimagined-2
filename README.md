@@ -7,7 +7,7 @@ Open `index.html` in a browser. No install or build step. On a phone, turn it si
 
 **Draw first.** The round only starts once all four ghosts have a route. Trace from the ringed ghost along the corridors; drag back to rub out. A Loop must end on the tile it started from, or Play shows an error. Closing a loop moves you on to the next ghost.
 
-**Quick start** is the easier runner. A new player starts with no rules; rules you saved earlier are kept. **Plan my own team** keeps your own settings. Maps and difficulty are at the top. An optional 90-second challenge limits drawing time.
+**Quick start** is the easier runner. A new player starts with no rules; rules you saved earlier are kept. **Plan my own team** keeps your own settings. Maps and difficulty are at the top. There are 10 maps: Classic Grid, Long Halls, Tower Blocks, Open Plaza, Ring Roads, Tight Corners, Pillar Hall (open floor with pillars), Twin Plazas, Cross Roads and Moat. Each map keeps its own routes. An optional 90-second challenge limits drawing time.
 
 Ghosts follow only the routes you draw, unless you steer them, give a quick command, or turn on advanced rules.
 

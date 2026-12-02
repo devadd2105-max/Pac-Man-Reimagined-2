@@ -371,9 +371,13 @@ const MAPS=[
  {name:'Tower Blocks',seed:97,loops:.15,across:.15,wall:'#1f75ff'},
  {name:'Open Plaza',seed:314,loops:.22,across:.5,wall:'#1f75ff',plaza:true},
  {name:'Ring Roads',seed:555,loops:.5,across:.55,wall:'#1f75ff'},
- {name:'Tight Corners',seed:8080,loops:0,across:.5,wall:'#1f75ff'}];
+ {name:'Tight Corners',seed:8080,loops:0,across:.5,wall:'#1f75ff'},
+ {name:'Pillar Hall',seed:1,loops:0,across:.5,wall:'#1fb4ff',pillars:true},
+ {name:'Twin Plazas',seed:733,loops:.14,across:.5,wall:'#1f75ff',twin:true},
+ {name:'Cross Roads',seed:2718,loops:.1,across:.6,wall:'#2f9bff',cross:true},
+ {name:'Moat',seed:4242,loops:.1,across:.5,wall:'#1f75ff',moat:true}];
 function makeMaze(map){
- const {seed,loops,across,plaza}=map, r=rng(seed), wall=new Uint8Array(W*H).fill(1);
+ const {seed,loops,across,plaza,pillars,twin,cross,moat}=map, r=rng(seed), wall=new Uint8Array(W*H).fill(1);
  const open=(x,y)=>{wall[K(x,y)]=0;wall[K(W-1-x,y)]=0};
  const seen=new Set([K(1,1)]), stack=[[1,1]]; open(1,1);
  while(stack.length){
@@ -391,6 +395,10 @@ function makeMaze(map){
   if(shut.length&&(exits<2||r()<loops)){const [dx,dy]=shut[(r()*shut.length)|0];open(x+dx,y+dy)}
  }
  if(plaza)for(let y=5;y<=11;y++)for(let x=11;x<=15;x++)open(x,y);
+ if(twin)for(let y=6;y<=10;y++)for(let x=3;x<=7;x++)open(x,y);
+ if(cross){for(let x=1;x<W-1;x++)open(x,8);for(let y=1;y<H-1;y++)open(15,y)}
+ if(moat){for(let x=5;x<=15;x++){open(x,4);open(x,12)}for(let y=4;y<=12;y++)open(5,y)}
+ if(pillars)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(x%2||y%2)open(x,y);
  return wall;
 }
 
