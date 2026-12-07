@@ -50,4 +50,4 @@ You start with 1000 points. A catch adds 1000. An eaten ghost costs 200, and boo
 Routes, rules, map and difficulty are saved in the browser, so they survive a reload. **Quit round** asks before leaving a live round.
 
 ## Runner behaviour
-The runner predicts where ghosts on fixed routes will be and avoids arriving at a tile when a ghost will be there. It also looks for open space to escape into, and on Easy it makes fewer random mistakes.
+The runner predicts where ghosts on fixed routes will be and avoids arriving at a tile when a ghost will be there. It picks safety over dots: it will not enter a dead-end pocket for a dot, and it works out whether it can reach a tile before any ghost, using each ghost's real speed. On Easy it is a little faster and makes fewer random mistakes.
