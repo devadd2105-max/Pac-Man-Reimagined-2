@@ -509,7 +509,7 @@ function decide(S,g){
  if(g.cmd==='chase'||g.cmd==='cut')return S.fright?'flee':g.cmd;
  if(!g.rules.length)return'route';
  if(S.fright)return'flee';
- const run=distances(S,[S.runner.at]), keen=g.act==='chase'?3:0;
+ const run=distances(S,[S.runner.at]), keen=g.act==='chase'?5:0;
  for(const r of g.rules){
   if(r==='hunter'&&run[g.at]<=6+keen)return'chase';
   if(r==='ambusher'&&run[g.spot]<=5+keen)return'chase';
@@ -517,6 +517,19 @@ function decide(S,g){
   if(r==='cutter'&&S.ghosts.some(o=>o!==g&&!o.out&&(o.act==='chase'||run[o.at]<=5)))return'cut';
  }
  return g.loop.length>1?'route':g.rules.find(r=>r==='ambusher'||r==='guard')||'route';
+}
+// Chasing ghosts work as a pair: the nearest one aims a little ahead of the runner,
+// and the others cut off the way it would run, so it cannot simply double back.
+function chaseTarget(S,g){
+ const r=S.runner, run=distances(S,[r.at]);
+ if(g.cmd||run[g.at]<=2)return g.at===r.at?r.to:r.at;
+ const i=S.ghosts.indexOf(g);
+ const nearer=S.ghosts.some((o,j)=>o!==g&&!o.out&&o.slot<0&&!o.cmd&&o.act==='chase'&&(run[o.at]<run[g.at]||(run[o.at]===run[g.at]&&j<i)));
+ if(nearer){const t=cutTarget(S,g);if(t!==r.at)return t}
+ // Lead the runner: keep following the way it is heading for up to three tiles.
+ let k=r.to, dir=r.dir;
+ for(let n=0;n<3&&dir>=0;n++){const next=neighbours(S,k).find(o=>o[1]===dir);if(!next)break;k=next[0]}
+ return k;
 }
 const stepTo=(S,g,k)=>{const p=route(S,g.at,k);return p.length?p[0]:g.at};
 function followRoute(S,g,opts){
@@ -548,7 +561,7 @@ function ghostChoice(S,g){
  g.back=[];g.pause=0;
  if(g.act==='hold'||!opts.length)return g.at;
  if(g.act==='flee'){const d=distances(S,[S.runner.at]);return opts.reduce((a,o)=>d[o[0]]>d[a]?o[0]:a,g.at)}
- if(g.act==='chase')return stepTo(S,g,g.at===S.runner.at?S.runner.to:S.runner.at);
+ if(g.act==='chase')return stepTo(S,g,chaseTarget(S,g));
  if(g.act==='cut')return stepTo(S,g,cutTarget(S,g));
  if(g.act==='ambusher')return stepTo(S,g,g.spot);
  // Guard: stay within a few steps of the spot and keep moving.
@@ -1002,7 +1015,8 @@ const TEAMS={
  attack:[['hunter','cutter'],['hunter','cutter'],['hunter','cutter'],['cutter','hunter']],
  defend:[['guard',''],['ambusher','hunter'],['guard',''],['ambusher','hunter']],
  none:[['',''],['',''],['',''],['','']]};
-function useTeam(name){
+function useTeam(name,auto){
+ if(!auto)store.set('ruled','1');
  const mine=plans.some(p=>p.rules.some(Boolean))&&!teamNow();
  if(mine)teamBefore={map,rules:plans.map(p=>[...p.rules])};
  plans.forEach((pl,i)=>pl.rules=[...TEAMS[name][i]]);refreshPlans();
@@ -1018,7 +1032,7 @@ document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-rule]').forEach(b=>b.addEventListener('click',()=>{
  const v=b.dataset.rule, r=plans[selected].rules.filter(Boolean);
  const next=r.includes(v)?r.filter(x=>x!==v):r.length<2?[...r,v]:[r[0],v];
- plans[selected].rules=[next[0]||'',next[1]||''];teamBefore=null;refreshPlans();
+ plans[selected].rules=[next[0]||'',next[1]||''];store.set('ruled','1');teamBefore=null;refreshPlans();
  say(next.includes(v)&&(v==='guard'||v==='ambusher')?`Tap “Spot”, then the maze, to choose where ${GHOSTS[selected].name} ${v==='guard'?'guards':'waits'}.`:'Number 1 is tried first.');
 }));
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{plans[selected].mode=b.dataset.mode;pruneWaits(selected,plans[selected]);refreshPlans();routeStatus()}));
@@ -1407,7 +1421,10 @@ const leaveTitle=()=>{$('title').hidden=true;document.querySelector('main').iner
 $('custom').addEventListener('click',()=>{leaveTitle();hud();planHelp()});
 $('how').addEventListener('click',openHelp);
 // Quick start: the easier runner. Rules saved earlier are left as they are.
-$('quick').addEventListener('click',()=>{leaveTitle();$('level').value='easy';selected=unready()[0]??0;tool='draw';refreshPlans();const ruled=plans.some(p=>p.rules.some(Boolean));if(unready().length)planHelp();else say(ruled?'Your saved routes and rules are ready. Press Play.':'Your saved routes are ready. Press Play.')});
+$('quick').addEventListener('click',()=>{leaveTitle();$('level').value='easy';selected=unready()[0]??0;tool='draw';
+ // A first game starts with the Balanced team, so the ghosts hunt, ambush and cut off together.
+ if(!plans.some(p=>p.rules.some(Boolean))&&!store.get('ruled'))useTeam('balanced',true);else refreshPlans();
+ const ruled=plans.some(p=>p.rules.some(Boolean));if(unready().length)planHelp();else say(ruled?'Your saved routes and rules are ready. Press Play.':'Your saved routes are ready. Press Play.')});
 planHelp();hud();requestAnimationFrame(frame);
 })();
 </script>
