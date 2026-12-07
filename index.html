@@ -457,6 +457,25 @@ function newGame(map,plans,level){
  return S;
 }
 
+// Where a ghost will be after each of the runner's next steps (index = steps from now).
+// Ghosts on a route are predictable, and so is the way a chasing ghost closes in.
+function ghostFuture(S,g,n,ratio){
+ const out=[g.to];
+ let path=[];
+ if(g.cmd==='hold'||g.act==='hold'||g.pause>0)path=[];
+ else if(g.act==='route'&&g.loop.length>1){
+  let i=g.loop.indexOf(g.to), way=g.way;
+  if(i>=0)for(let t=0;t<n*2+2;t++){
+   let nx=i+(g.mode==='bounce'?way:1);
+   if(g.mode==='loop')nx%=g.loop.length;
+   else if(g.mode==='bounce'){if(nx<0||nx>=g.loop.length){way=-way;nx=i+way}}
+   else if(nx>=g.loop.length)break;
+   path.push(g.loop[nx]);i=nx;
+  }
+ }
+ for(let s=1;s<=n;s++){const k=Math.round(s*ratio);out.push(k<=0?g.to:path.length?path[Math.min(k,path.length)-1]:g.to)}
+ return out;
+}
 // Runner brain: head for the closest dot it can reach before any ghost can.
 function runnerChoice(S){
  const p=S.runner, opts=neighbours(S,p.at);
@@ -464,15 +483,26 @@ function runnerChoice(S){
  const live=S.ghosts.filter(g=>!g.out);
  const gd=distances(S,S.fright>1?[]:live.flatMap(g=>[g.at,g.to]));
  if(S.level==='easy'){
-  if(S.rand()<.15)return opts[(S.rand()*opts.length)|0][1];
+  if(S.rand()<.08)return opts[(S.rand()*opts.length)|0][1];
  }
  const prey=S.fright>1?new Set(live.map(g=>g.at)):new Set();
+ const danger=new Map();
+ if(S.fright<=1){
+  const rs=(S.level==='easy'?4.4:5.2)*(S.slowT?.55:1);
+  for(const g of live){
+   if(g.slot>=0||g.act!=='route'||g.cmd)continue;
+   const ratio=(S.fright?3.2:4.8)*(S.speedT?1.4:1)/rs;
+   ghostFuture(S,g,10,ratio).forEach((k,t)=>{if(!danger.has(k))danger.set(k,[]);danger.get(k).push(t)});
+  }
+ }
+ // A tile is a trap when a ghost will be there about when the runner arrives.
+ const trap=(k,s)=>{const d=danger.get(k);return!!d&&d.some(t=>Math.abs(t-s)<=1)};
  const margin=S.level==='easy'?0:1;
  let best=null;
  for(const [n,d] of opts){
   const seen=new Map([[p.at,0],[n,1]]), q=[n];
   let target=999, room=0;
-  const safe=(k,s)=>S.hungry>8?gd[k]>1:S.level==='easy'?gd[k]>2:gd[k]>s*.9+margin;
+  const safe=(k,s)=>S.hungry>8?gd[k]>1:!trap(k,s)&&(S.level==='easy'?gd[k]>2:gd[k]>s*.9+margin);
   if(safe(n,1))for(let i=0;i<q.length;i++){
    const k=q[i], s=seen.get(k);room++;
    if(target===999&&((S.pellets.has(k)&&!(S.level==='hard'&&S.power.has(k)&&gd[p.at]>=9&&S.pellets.size>8))||prey.has(k)))target=prey.has(k)?s-8:s;
@@ -480,7 +510,7 @@ function runnerChoice(S){
    for(const [m] of neighbours(S,k))if(!seen.has(m)&&safe(m,s+1)){seen.set(m,s+1);q.push(m)}
   }
   // Safe options with a dot beat everything; otherwise keep the most space.
-  const space=S.level==='hard'&&gd[p.at]<10?Math.min(room,160)*3:Math.min(room,60);
+  const space=S.level==='hard'?Math.min(room,160)*(gd[p.at]<14?3:1.5):gd[p.at]<8?Math.min(room,120)*2:Math.min(room,60);
   let value=room?(target<999?1000-target*10:300)+space:gd[n];
   if(S.level==='hard'&&S.hungry<=8&&room&&room<8)value-=800;
   if(p.dir>=0&&d===(p.dir+2)%4)value-=4;
