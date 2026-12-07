@@ -476,6 +476,35 @@ function ghostFuture(S,g,n,ratio){
  for(let s=1;s<=n;s++){const k=Math.round(s*ratio);out.push(k<=0?g.to:path.length?path[Math.min(k,path.length)-1]:g.to)}
  return out;
 }
+// Look ahead: play the next few seconds out against the ghosts and count how long the runner lasts.
+// Chasing ghosts are assumed to run straight at it, ghosts on a route to keep following it.
+function survive(S,p,n,live,rs){
+ const H=22;
+ const gs=live.map(g=>{
+  const chase=g.slot<0&&(g.act==='chase'||g.act==='cut'||g.cmd==='chase'||g.cmd==='cut');
+  const v=(S.fright?3.2:4.8*(chase?AUTO:1))*(S.speedT?1.4:1);
+  const cut=chase&&(g.act==='cut'||g.cmd==='cut'), aim=cut?cutTarget(S,g):-1;
+  return{k:g.to,prev:g.at,acc:0,v,chase,aim:aim>=0&&aim!==S.runner.at?distances(S,[aim]):null,fut:chase||g.slot>=0?null:ghostFuture(S,g,H,v/rs)};
+ });
+ let r=n, before=p.at;
+ for(let t=1;t<=H;t++){
+  const dr=distances(S,[r]);
+  for(const g of gs){
+   g.prev=g.k;
+   if(g.chase||!g.fut){
+    g.acc+=g.v/rs;
+    const map=g.aim&&t<=6?g.aim:dr;
+    while(g.acc>=1){g.acc-=1;let bk=g.k,bd=map[g.k];for(const [m] of neighbours(S,g.k))if(map[m]<bd){bd=map[m];bk=m}g.k=bk}
+   }else g.k=g.fut[t];
+   if(g.k===r||(g.k===before&&g.prev===r))return t;
+  }
+  const dg=distances(S,gs.map(g=>g.k));
+  let next=r,bs=-1e9;
+  for(const [m] of neighbours(S,r)){const sc=dg[m]*10+neighbours(S,m).length*3-(m===before?4:0);if(sc>bs){bs=sc;next=m}}
+  before=r;r=next;
+ }
+ return H+1;
+}
 // Runner brain: head for the closest dot it can reach before any ghost can.
 function runnerChoice(S){
  const p=S.runner, opts=neighbours(S,p.at);
@@ -515,10 +544,12 @@ function runnerChoice(S){
    if(S.power.has(k)&&S.pellets.has(k)&&gd[p.at]<8)target=Math.min(target,s-20);
    for(const [m] of neighbours(S,k))if(!seen.has(m)&&safe(m,s+1)){seen.set(m,s+1);q.push(m)}
   }
+  const surv=S.fright<=1&&gd[p.at]<14?survive(S,p,n,live,rs):0;
   // Staying alive comes first: a small pocket is a trap even when it holds a dot.
   // Among options with room to run, dots break the tie.
   const pocket=room<18;
   let value=!room?gd[n]-1000:pocket?room*12-300:500+Math.min(room,150)*2+(target<999?Math.max(0,300-target*8):0);
+  value+=surv*25;
   if(p.dir>=0&&d===(p.dir+2)%4)value-=4;
   if(!best||value>best.value)best={d,value};
  }
