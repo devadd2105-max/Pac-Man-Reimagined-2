@@ -375,14 +375,21 @@ const MAPS=[
  {name:'Pillar Hall',seed:1,loops:0,across:.5,wall:'#1fb4ff',pillars:true},
  {name:'Twin Plazas',seed:733,loops:.14,across:.5,wall:'#1f75ff',twin:true},
  {name:'Cross Roads',seed:2718,loops:.1,across:.6,wall:'#2f9bff',cross:true},
- {name:'Moat',seed:4242,loops:.1,across:.5,wall:'#1f75ff',moat:true}];
+ {name:'Moat',seed:4242,loops:.1,across:.5,wall:'#1f75ff',moat:true},
+ // Shaped maps: solid(cx,cy) marks maze cells (left half, mirrored) that stay wall, so the walls form a shape.
+ {name:'Diamond Core',seed:11,loops:.2,across:.5,wall:'#b265ff',solid:(x,y)=>(7-x)+Math.abs(y-3.5)<=3},
+ {name:'Fortress',seed:12,loops:.2,across:.5,wall:'#ff8a3d',solid:(x,y)=>(x===2&&y>=2&&y<=5)||((y===2||y===5)&&x>=2&&x<7)},
+ {name:'Twin X',seed:13,loops:.25,across:.5,wall:'#19d3b0',solid:(x,y)=>x>=2&&x<=5&&y>=2&&y<=5&&(x===y||x+y===7)},
+ {name:'Lanes',seed:14,loops:.15,across:.5,wall:'#ff4f9a',solid:(x,y)=>(y===2||y===4||y===6)&&x>=1&&x<=6},
+ {name:'Pyramid',seed:15,loops:.2,across:.5,wall:'#ffc233',solid:(x,y)=>(x+y===8&&y>=1&&y<=6)||(y===6&&x>=2&&x<7)}];
 function makeMaze(map){
  const {seed,loops,across,plaza,pillars,twin,cross,moat}=map, r=rng(seed), wall=new Uint8Array(W*H).fill(1);
+ const sol=(x,y)=>!!map.solid&&map.solid((x-1)/2,(y-1)/2);
  const open=(x,y)=>{wall[K(x,y)]=0;wall[K(W-1-x,y)]=0};
  const seen=new Set([K(1,1)]), stack=[[1,1]]; open(1,1);
  while(stack.length){
   const [x,y]=stack[stack.length-1];
-  const next=DIRS.map(([dx,dy])=>[x+dx*2,y+dy*2,dx,dy]).filter(([a,b])=>a>0&&a<=15&&b>0&&b<H-1&&!seen.has(K(a,b)));
+  const next=DIRS.map(([dx,dy])=>[x+dx*2,y+dy*2,dx,dy]).filter(([a,b])=>a>0&&a<=15&&b>0&&b<H-1&&!seen.has(K(a,b))&&!sol(a,b));
   if(!next.length){stack.pop();continue}
   const flat=next.filter(n=>n[2]), tall=next.filter(n=>n[3]);
   const pool=flat.length&&(!tall.length||r()<across)?flat:tall;
@@ -390,8 +397,9 @@ function makeMaze(map){
   open(x+dx,y+dy);open(a,b);seen.add(K(a,b));stack.push([a,b]);
  }
  for(let y=1;y<H-1;y+=2)for(let x=1;x<=15;x+=2){
+  if(!seen.has(K(x,y)))continue;
   const exits=DIRS.filter(([dx,dy])=>!wall[K(x+dx,y+dy)]).length;
-  const shut=DIRS.filter(([dx,dy])=>wall[K(x+dx,y+dy)]&&x+dx*2>0&&x+dx*2<W-1&&y+dy*2>0&&y+dy*2<H-1);
+  const shut=DIRS.filter(([dx,dy])=>wall[K(x+dx,y+dy)]&&x+dx*2>0&&x+dx*2<W-1&&y+dy*2>0&&y+dy*2<H-1&&!sol(x+dx*2,y+dy*2));
   if(shut.length&&(exits<2||r()<loops)){const [dx,dy]=shut[(r()*shut.length)|0];open(x+dx,y+dy)}
  }
  if(plaza)for(let y=5;y<=11;y++)for(let x=11;x<=15;x++)open(x,y);
@@ -399,6 +407,11 @@ function makeMaze(map){
  if(cross){for(let x=1;x<W-1;x++)open(x,8);for(let y=1;y<H-1;y++)open(15,y)}
  if(moat){for(let x=5;x<=15;x++){open(x,4);open(x,12)}for(let y=4;y<=12;y++)open(5,y)}
  if(pillars)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(x%2||y%2)open(x,y);
+ if(map.solid){ // fill dead ends left by the shape, never the start tiles
+  const keep=new Set([RUNNER_SPAWN,...POWER_CELLS,...GHOSTS.map(g=>g.spawn)]);
+  for(let again=true;again;){again=false;
+   for(let k=0;k<W*H;k++)if(!wall[k]&&!keep.has(k)&&DIRS.filter(([dx,dy])=>!wall[K(X(k)+dx,Y(k)+dy)]).length<2){wall[k]=1;again=true}}
+ }
  return wall;
 }
 
@@ -774,7 +787,7 @@ const planHelp=()=>say({draw:`Planning ${GHOSTS[selected].name}: start on the ri
 
 /* ---------- drawing ---------- */
 function drawGhost(c,x,y,s,color,dir,scared){
- const r=s*.4, body=scared?'#5d6585':color;
+ const r=s*.4, body=scared?'#6b7391':color;
  const shade=c.createLinearGradient(x-r,y-r,x+r,y+r);
  shade.addColorStop(0,'#ffffff');shade.addColorStop(.35,body);shade.addColorStop(1,body);
  c.fillStyle=shade;
@@ -785,7 +798,8 @@ function drawGhost(c,x,y,s,color,dir,scared){
  c.quadraticCurveTo(x-r*.3,y+r*1.3,x-r*1.1,y+r*1.1);
  c.quadraticCurveTo(x-r*.7,y+r*.6,x-r*.9,y+r*.1);
  c.quadraticCurveTo(x-r,y-r*.8,x,y-r*1.15);c.fill();
- c.strokeStyle='#ffffff80';c.lineWidth=s*.03;c.stroke();
+ if(scared){c.fillStyle=color+'55';c.fill();c.strokeStyle=color;c.lineWidth=s*.1;c.stroke()}
+ else{c.strokeStyle='#ffffff80';c.lineWidth=s*.03;c.stroke()}
  const dx=dir>=0?DIRS[dir][0]*r*.18:0, dy=dir>=0?DIRS[dir][1]*r*.18:0;
  c.fillStyle='#0b0d17';c.beginPath();c.ellipse(x+dx,y-r*.2+dy,r*.6,r*.32,0,0,7);c.fill();
  c.fillStyle='#fff';c.beginPath();c.arc(x+dx*2.2,y-r*.2+dy*1.5,r*.15,0,7);c.fill();
@@ -916,12 +930,13 @@ function draw(){
   if(phase==='plan'||(old&&Math.hypot(old[0]-tx,old[1]-ty)>T*2))trail.length=0;
   if((phase==='play'||phase==='replay'&&!replayPaused)&&!S.over){trail.push([tx,ty]);if(trail.length>18)trail.shift()}
   trail.forEach(([a,b],n)=>{ctx.globalAlpha=n/trail.length*.3;ctx.fillStyle=GHOSTS[i].color;ctx.beginPath();ctx.arc(a,b,T*.06+n*.4,0,7);ctx.fill()});
-  ctx.globalAlpha=1;glow(ctx,tx,ty,T*(g.slot>=0?1.6:1.15),GHOSTS[i].color,g.slot>=0?.75:.45);
+  ctx.globalAlpha=1;glow(ctx,tx,ty,T*(g.slot>=0?1.6:S.fright>0?1.5:1.15),GHOSTS[i].color,g.slot>=0?.75:S.fright>0?.8:.45);
   if(g.slot>=0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.lineDashOffset=calm?0:-clock*20;ctx.beginPath();ctx.arc(tx,ty,T*.68,0,7);ctx.stroke();ctx.setLineDash([])}
   ctx.globalAlpha=g.out?.3:1;
   const bob=calm?0:Math.sin(clock*6+i*1.7)*1.8;
   drawGhost(ctx,tx,ty+bob,T*1.3,GHOSTS[i].color,g.dir,S.fright>0);
   if(g.slot>=0){ctx.fillStyle='#fff';ctx.font='700 15px '+'"Outfit",system-ui';ctx.textAlign='center';ctx.fillText('P'+(g.slot+1),tx,ty<T*2?ty+T*1.15:ty-T*.78)}
+  if(S.fright>0&&!g.out){const by=ty<T*2?ty+T*1.05:ty-T*.95;ctx.fillStyle=GHOSTS[i].color;ctx.beginPath();ctx.arc(tx,by,T*.3,0,7);ctx.fill();ctx.fillStyle='#0b0d17';ctx.font='800 '+Math.round(T*.42)+'px "Outfit",system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),tx,by+1);ctx.textBaseline='alphabetic'}
   ctx.globalAlpha=1;
  });
  if(phase==='plan'&&tool==='draw'){
