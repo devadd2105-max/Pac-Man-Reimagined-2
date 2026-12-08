@@ -406,22 +406,22 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 
 // Carve the left half, mirror it, then remove dead ends so nobody gets stuck.
 const MAPS=[
- {name:'Classic Grid',seed:2026,loops:.18,across:.5,wall:'#1f75ff'},
- {name:'Long Halls',seed:41,loops:.12,across:.85,wall:'#1f75ff'},
- {name:'Tower Blocks',seed:97,loops:.15,across:.15,wall:'#1f75ff'},
- {name:'Open Plaza',seed:314,loops:.22,across:.5,wall:'#1f75ff',plaza:true},
- {name:'Ring Roads',seed:555,loops:.5,across:.55,wall:'#1f75ff'},
- {name:'Tight Corners',seed:8080,loops:0,across:.5,wall:'#1f75ff'},
- {name:'Pillar Hall',seed:1,loops:0,across:.5,wall:'#1fb4ff',pillars:true},
- {name:'Twin Plazas',seed:733,loops:.14,across:.5,wall:'#1f75ff',twin:true},
- {name:'Cross Roads',seed:2718,loops:.1,across:.6,wall:'#2f9bff',cross:true},
- {name:'Moat',seed:4242,loops:.1,across:.5,wall:'#1f75ff',moat:true},
+ {name:'Classic Grid',tunnels:[5,11],seed:2026,loops:.18,across:.5,wall:'#1f75ff'},
+ {name:'Long Halls',tunnels:[5,11],seed:41,loops:.12,across:.85,wall:'#1f75ff'},
+ {name:'Tower Blocks',tunnels:[5,11],seed:97,loops:.15,across:.15,wall:'#1f75ff'},
+ {name:'Open Plaza',tunnels:[5,11],seed:314,loops:.22,across:.5,wall:'#1f75ff',plaza:true},
+ {name:'Ring Roads',tunnels:[5,11],seed:555,loops:.5,across:.55,wall:'#1f75ff'},
+ {name:'Tight Corners',tunnels:[5,11],seed:8080,loops:0,across:.5,wall:'#1f75ff'},
+ {name:'Pillar Hall',tunnels:[5,11],seed:1,loops:0,across:.5,wall:'#1fb4ff',pillars:true},
+ {name:'Twin Plazas',tunnels:[5,11],seed:733,loops:.14,across:.5,wall:'#1f75ff',twin:true},
+ {name:'Cross Roads',tunnels:[5,11],seed:2718,loops:.1,across:.6,wall:'#2f9bff',cross:true},
+ {name:'Moat',tunnels:[5,11],seed:4242,loops:.1,across:.5,wall:'#1f75ff',moat:true},
  // Shaped maps: solid(cx,cy) marks maze cells (left half, mirrored) that stay wall, so the walls form a shape.
- {name:'Diamond Core',seed:11,loops:.2,across:.5,wall:'#b265ff',solid:(x,y)=>(7-x)+Math.abs(y-3.5)<=3},
- {name:'Fortress',seed:12,loops:.2,across:.5,wall:'#ff8a3d',solid:(x,y)=>(x===2&&y>=2&&y<=5)||((y===2||y===5)&&x>=2&&x<7)},
- {name:'Twin X',seed:13,loops:.25,across:.5,wall:'#19d3b0',solid:(x,y)=>x>=2&&x<=5&&y>=2&&y<=5&&(x===y||x+y===7)},
- {name:'Lanes',seed:14,loops:.15,across:.5,wall:'#ff4f9a',solid:(x,y)=>(y===2||y===4||y===6)&&x>=1&&x<=6},
- {name:'Pyramid',seed:15,loops:.2,across:.5,wall:'#ffc233',solid:(x,y)=>(x+y===8&&y>=1&&y<=6)||(y===6&&x>=2&&x<7)},
+ {name:'Diamond Core',tunnels:[5,11],seed:11,loops:.2,across:.5,wall:'#b265ff',solid:(x,y)=>(7-x)+Math.abs(y-3.5)<=3},
+ {name:'Fortress',tunnels:[5,11],seed:12,loops:.2,across:.5,wall:'#ff8a3d',solid:(x,y)=>(x===2&&y>=2&&y<=5)||((y===2||y===5)&&x>=2&&x<7)},
+ {name:'Twin X',tunnels:[5,11],seed:13,loops:.25,across:.5,wall:'#19d3b0',solid:(x,y)=>x>=2&&x<=5&&y>=2&&y<=5&&(x===y||x+y===7)},
+ {name:'Lanes',tunnels:[5,11],seed:14,loops:.15,across:.5,wall:'#ff4f9a',solid:(x,y)=>(y===2||y===4||y===6)&&x>=1&&x<=6},
+ {name:'Pyramid',tunnels:[5,11],seed:15,loops:.2,across:.5,wall:'#ffc233',solid:(x,y)=>(x+y===8&&y>=1&&y<=6)||(y===6&&x>=2&&x<7)},
  // Warp maps: the rows listed in tunnels leave the left edge and come back on the right (and the other way round).
  {name:'Warp Rows',seed:5150,loops:.2,across:.6,wall:'#00d9ff',tunnels:[5,11]},
  {name:'Warp Diamond',seed:11,loops:.2,across:.5,wall:'#a6ff3d',tunnels:[5,11],solid:(x,y)=>(7-x)+Math.abs(y-3.5)<=3},
@@ -596,11 +596,11 @@ function runnerChoice(S){
  const live=S.ghosts.filter(g=>!g.out&&!(g.cloakT>0));
  const gd=distances(S,S.fright>1?[]:live.flatMap(g=>[g.at,g.to]));
  if(S.level==='easy'){
-  if(S.rand()<.08)return opts[(S.rand()*opts.length)|0][1];
+  if(S.rand()<.03)return opts[(S.rand()*opts.length)|0][1];
  }
  const prey=S.fright>1?new Set(live.map(g=>g.at)):new Set();
  // The earliest any ghost can reach each tile, in seconds, at the speed it is really moving.
- const rs=(S.level==='easy'?4.8:5.2)*(S.slowT?.55:1), gt=new Float32Array(W*H).fill(1e9);
+ const rs=(S.level==='easy'?5.0:5.2)*(S.slowT?.55:1), gt=new Float32Array(W*H).fill(1e9);
  if(S.fright<=1)for(const g of live){
   const v=4.8*(g.slot<0&&(g.act==='chase'||g.act==='cut'||g.cmd==='chase'||g.cmd==='cut')?AUTO:1)*(S.speedT?1.4:1);
   const dg=distances(S,[g.at,g.to]);
@@ -632,7 +632,7 @@ function runnerChoice(S){
   // Staying alive comes first: a small pocket is a trap even when it holds a dot.
   // Among options with room to run, dots break the tie.
   const pocket=room<18;
-  let value=!room?gd[n]-1000:pocket?room*12-300:500+Math.min(room,150)*2+(target<999?Math.max(0,300-target*8):0);
+  let value=!room?gd[n]-1000:pocket?room*12-300:500+Math.min(room,300)*3+(target<999&&gd[p.at]>7?Math.max(0,300-target*8):0);
   value+=surv*25;
   if(p.dir>=0&&d===(p.dir+2)%4)value-=4;
   if(!best||value>best.value)best={d,value};
@@ -765,7 +765,7 @@ function step(S,dt){
  if(!S.sealT&&S.sealed.size)S.sealed.clear();
  const r=S.runner;
  const burnt=S.fire.has(r.at)||S.fire.has(r.to);
- advance(S,r,S.freezeT?0:(S.level==='easy'?4.8:5.2)*(S.slowT?.55:1)*(burnt?.5:1)*(S.burstT?1.18:1),dt,()=>{
+ advance(S,r,S.freezeT?0:(S.level==='easy'?5.0:5.2)*(S.slowT?.55:1)*(burnt?.5:1)*(S.burstT?1.18:1),dt,()=>{
   const d=runnerChoice(S);const o=neighbours(S,r.at).find(o=>o[1]===d);return o?o[0]:r.at});
  for(const g of S.ghosts){
   for(const key of ['cd','dashT','cloakT','fireT'])g[key]=Math.max(0,g[key]-dt);
@@ -1026,6 +1026,13 @@ function draw(){
   const shift=calm?0:(clock*18)%12;
   for(let i=-T;i<T*2;i+=12){ctx.beginPath();ctx.moveTo(x+i+shift,y+T);ctx.lineTo(x+i+shift+T,y);ctx.stroke()}
   ctx.restore();
+ }
+ // Side tunnels: glowing arrows where a corridor leaves the edge of the maze.
+ for(const y of MAPS[S.map].tunnels||[])if(!S.wall[K(0,y)]){
+  const wob=calm?0:Math.sin(clock*4)*3;
+  glow(ctx,T*.5,(y+.5)*T,T*1.2,'#00e5ff',.6);glow(ctx,(W-.5)*T,(y+.5)*T,T*1.2,'#00e5ff',.6);
+  ctx.fillStyle='#00e5ff';ctx.font='700 '+Math.round(T*.7)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('◀',T*.5+wob,(y+.5)*T+1);ctx.fillText('▶',(W-.5)*T-wob,(y+.5)*T+1);ctx.textBaseline='alphabetic';
  }
  const pulse=calm?1:1+Math.sin(clock*5)*.14;
  for(const k of S.pellets){
