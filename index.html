@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#05070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Reverse Chase</title>
 <style>
 :root{--font:"Outfit",ui-rounded,system-ui,sans-serif;--line:#8fa2ff2e;--mint:#39ff14;--violet:#a47dff}
@@ -229,7 +231,7 @@ h1{background:none}
  header button,header select{padding:2px 8px;font-size:12px;min-width:0;white-space:nowrap}
  #cards{grid-template-columns:repeat(4,minmax(0,1fr))}h1{width:auto}.turn{display:none!important}
  .stage{align-self:start}
- .stage{max-width:calc((100vh - 128px)*31/17);max-width:calc((100dvh - 128px)*31/17)}
+ .stage{max-width:calc((100vh - 116px)*31/17);max-width:calc((100dvh - 116px)*31/17)}
  #board{border-radius:8px}
  #msg{min-height:14px;font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  .slot{padding:3px;gap:3px;border-radius:12px;align-self:start;justify-content:flex-start}.slot .portrait canvas,.slot small{display:none}.portrait{margin:0}.portrait b{font-size:12px}
@@ -252,6 +254,26 @@ h1{background:none}
  .pad{grid-template-columns:repeat(3,36px);grid-auto-rows:40px}.stick{width:116px;height:116px}.stick .knob{width:52px;height:52px;margin:-26px}
  .stage{max-width:100%}.card .top canvas{display:none}
 }
+#tutBody{text-align:left;max-width:520px;margin:6px auto;min-height:150px}
+#tutBody h3{margin:0 0 6px;font-size:17px;letter-spacing:.06em;color:#fff}
+#tutBody p{margin:6px 0;color:#d5dbff;font-size:15px}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0}
+.pager button{margin:0!important;min-width:84px;min-height:44px}
+#tutDots{display:flex;gap:6px}#tutDots i{width:9px;height:9px;border-radius:50%;background:#4a5596}#tutDots i.on{background:#39ff14}
+.stars{font-size:30px;letter-spacing:.2em;color:#ffd84d;margin:2px 0}
+.stars small{display:block;font-size:14px;letter-spacing:0;color:#bdc6f0}
+.card .mainrow{display:grid;grid-template-columns:1fr 1fr;gap:5px;grid-column:1/-1;margin-top:6px}.card .mainrow button{margin:0!important;width:100%;min-width:0}
+.card .abil{position:relative;overflow:hidden;border-color:var(--c);color:#fff;font-weight:700;padding:6px 2px;white-space:nowrap}
+.card .abil .cool{position:absolute;inset:0;background:color-mix(in srgb,var(--c) 38%,transparent);transform-origin:left;transform:scaleX(0);pointer-events:none}
+#hl{display:inline-flex;gap:4px;flex-wrap:wrap}
+#ed .panel{max-width:min(800px,100%)}
+#edCanvas{width:100%;max-width:744px;touch-action:none;border-radius:10px;border:1px solid #4a5596;background:#060814;display:block;margin:6px auto}
+#edMsg{min-height:20px;color:#ffb3c4!important}
+.seg2{display:inline-flex;border:1px solid #4a5596;border-radius:10px;overflow:hidden;margin:4px}
+.seg2 button{margin:0!important;border:0;border-radius:0;min-height:44px}.seg2 button[aria-pressed=true]{background:#39ff14;color:#031200}
+@media(pointer:coarse) and (min-height:720px) and (orientation:landscape) and (min-width:900px){.stage{max-width:max(480px,calc((100vh - 412px)*31/17));max-width:max(480px,calc((100dvh - 412px)*31/17))}}
+@media(max-width:360px){main{gap:4px 6px}.turn{margin:0;font-size:12px}.boost button{padding:5px 4px;font-size:12px}.slot{padding:5px;gap:4px}.pad button{min-height:0}header{padding:5px 8px}}
+@media(pointer:coarse) and (min-height:720px){button,select,h1,label,.seg button,header button,header select,#home{min-height:44px!important}#help,#mute{min-width:44px!important}h1{display:flex;align-items:center}.card .top{min-height:44px}.card .cmds button,.card .mainrow button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -261,14 +283,15 @@ h1{background:none}
  <canvas id="parade" width="840" height="220"></canvas>
  <button class="primary" id="quick">▶ Quick start</button>
  <button id="custom">Plan my own team</button>
+ <button id="daily">📅 Daily challenge</button>
+ <button id="two">👥 Two players</button>
  <p style="font-size:14px">You draw a route for all four ghosts, then the chase begins.</p>
  <button class="link" id="how">How to play</button>
 </div>
  <div class="overlay" id="intro" role="dialog" aria-modal="true" aria-label="How to play" hidden><div class="panel">
   <h2>YOU ARE THE GHOSTS</h2>
-  <ol><li>Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started. With a keyboard, focus the maze and use the arrow keys.</li><li>Press Play. The round only starts once all four routes are drawn.</li><li>Tap 🎮 Steer to drive up to two ghosts.</li><li>Catch the runner 3 times within 3 minutes. If it survives, it wins and you lose. Its dots come back if it eats them all.</li></ol>
-  <p>Ghosts follow only your routes. Optional <b>Advanced rules</b> let them leave to react: <b>Hunter</b> chases when close. <b>Ambusher</b> waits, then strikes. <b>Cutter</b> blocks the escape. <b>Guard</b> defends its spot.</p>
-  <p>You start with 1000 points to spend on boosts. Control pads can use buttons or a joystick.</p>
+  <div id="tutBody" aria-live="polite"></div>
+  <div class="pager"><button id="tutBack">Back</button><span id="tutDots" aria-hidden="true"></span><button id="tutNext">Next</button></div>
   <button class="primary" id="gotit">Got it</button>
  </div></div>
 <main class="planning">
@@ -281,6 +304,8 @@ h1{background:none}
  <div class="stat">Best<b id="best">0</b></div>
  <select id="map" aria-label="Map"></select>
  <select id="level" aria-label="Runner difficulty"><option value="easy">Easy runner</option><option value="hard" selected>Hard runner</option></select>
+ <button id="editor">🛠 Map editor</button>
+ <button id="mute" aria-label="Sound on" aria-pressed="false">🔊</button>
  <button id="help" aria-label="How to play">?</button>
  <button id="start" class="primary">Start</button>
  <button id="pause">Pause</button>
@@ -296,9 +321,18 @@ h1{background:none}
   <h2 id="errorTitle" style="color:#ff5c7a">ROUTE ERROR</h2><p id="errorText"></p>
   <button class="primary" id="errorOk">Fix route</button>
  </div></div>
+ <div class="overlay" id="ed" role="dialog" aria-modal="true" aria-label="Map editor" hidden><div class="panel">
+  <h2>MAP EDITOR</h2>
+  <p>Tap or drag on the left half to build walls. The right half mirrors it. Green marks are the starts and power cells: they stay open. Open a tile on the far left edge for a side tunnel.</p>
+  <canvas id="edCanvas" width="744" height="408" aria-label="Map editor grid"></canvas>
+  <p id="edMsg" role="status"></p>
+  <div class="seg2"><button data-edtool="wall" aria-pressed="true">🧱 Wall</button><button data-edtool="open" aria-pressed="false">⬜ Open</button></div>
+  <button id="edCopy">Start from this map</button><button id="edClear">Clear</button>
+  <button class="primary" id="edSave">Save and use</button><button id="edCancel">Cancel</button>
+ </div></div>
  <div class="overlay" id="end" hidden><div class="panel">
-  <h2 id="endTitle"></h2><p id="endText"></p>
-  <button class="primary" id="again">Play again</button><button id="watch">Watch replay</button><button id="edit">Edit routes</button>
+  <h2 id="endTitle"></h2><p id="endText"></p><p id="stars" class="stars"></p>
+  <button class="primary" id="again">Play again</button><button id="next" hidden>Next map ▶</button><button id="watch">Watch replay</button><button id="share">Share score card</button><button id="edit">Edit routes</button>
  </div></div>
 </div>
 <div id="msg" role="status"></div>
@@ -343,6 +377,7 @@ h1{background:none}
  <b>REPLAY</b>
  <button id="rplay">Pause</button><button id="rrestart">Restart</button>
  <div class="seg" role="group" aria-label="Replay speed"><button data-speed="0.25">0.25×</button><button data-speed="0.5">0.5×</button><button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button></div>
+ <span id="hl"></span>
  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Replay position">
  <button id="rexit">Done</button>
 </div>
@@ -353,6 +388,8 @@ h1{background:none}
 const W=31,H=17;
 const DIRS=[[0,-1],[-1,0],[0,1],[1,0]]; // up, left, down, right
 const K=(x,y)=>y*W+x, X=k=>k%W, Y=k=>(k/W)|0;
+// Two tiles are linked when they touch, or when they are the two mouths of a side tunnel.
+const linked=(a,b)=>Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b))===1||(Y(a)===Y(b)&&Math.abs(X(a)-X(b))===W-1);
 const GHOSTS=[
  {name:'Ember',color:'#ff9f2e',spawn:K(13,1)},
  {name:'Frost',color:'#eaf6ff',spawn:K(17,1)},
@@ -360,6 +397,9 @@ const GHOSTS=[
  {name:'Mint',color:'#ff3db0',spawn:K(29,1)}];
 const RUNNER_SPAWN=K(15,15);
 const START_POINTS=1000;
+// Each ghost has one trick with its own cooldown (seconds).
+const ABILITIES=[{name:'Dash',cool:14,text:'speed burst'},{name:'Freeze',cool:18,text:'freezes the runner'},{name:'Fire',cool:16,text:'leaves a fire trail that slows the runner'},{name:'Cloak',cool:20,text:'hidden from the runner'}];
+const CHASE_LIMIT={chase:3,cut:2};
 const BOOSTS={slow:{cost:300,time:5},speed:{cost:300,time:5},seal:{cost:500,time:8}};
 
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -381,8 +421,16 @@ const MAPS=[
  {name:'Fortress',seed:12,loops:.2,across:.5,wall:'#ff8a3d',solid:(x,y)=>(x===2&&y>=2&&y<=5)||((y===2||y===5)&&x>=2&&x<7)},
  {name:'Twin X',seed:13,loops:.25,across:.5,wall:'#19d3b0',solid:(x,y)=>x>=2&&x<=5&&y>=2&&y<=5&&(x===y||x+y===7)},
  {name:'Lanes',seed:14,loops:.15,across:.5,wall:'#ff4f9a',solid:(x,y)=>(y===2||y===4||y===6)&&x>=1&&x<=6},
- {name:'Pyramid',seed:15,loops:.2,across:.5,wall:'#ffc233',solid:(x,y)=>(x+y===8&&y>=1&&y<=6)||(y===6&&x>=2&&x<7)}];
+ {name:'Pyramid',seed:15,loops:.2,across:.5,wall:'#ffc233',solid:(x,y)=>(x+y===8&&y>=1&&y<=6)||(y===6&&x>=2&&x<7)},
+ // Warp maps: the rows listed in tunnels leave the left edge and come back on the right (and the other way round).
+ {name:'Warp Rows',seed:5150,loops:.2,across:.6,wall:'#00d9ff',tunnels:[5,11]},
+ {name:'Warp Diamond',seed:11,loops:.2,across:.5,wall:'#a6ff3d',tunnels:[5,11],solid:(x,y)=>(7-x)+Math.abs(y-3.5)<=3},
+ {name:'Warp Lanes',seed:14,loops:.15,across:.5,wall:'#ff5252',tunnels:[7,11],solid:(x,y)=>(y===2||y===4||y===6)&&x>=1&&x<=6},
+ // The last map is the player's own. Until one is saved in the editor it is a generated maze.
+ {name:'My Map',seed:777,loops:.2,across:.5,wall:'#ffd84d',custom:true}];
+const CUSTOM=MAPS.length-1;
 function makeMaze(map){
+ if(map.cells)return Uint8Array.from(map.cells);
  const {seed,loops,across,plaza,pillars,twin,cross,moat}=map, r=rng(seed), wall=new Uint8Array(W*H).fill(1);
  const sol=(x,y)=>!!map.solid&&map.solid((x-1)/2,(y-1)/2);
  const open=(x,y)=>{wall[K(x,y)]=0;wall[K(W-1-x,y)]=0};
@@ -407,18 +455,40 @@ function makeMaze(map){
  if(cross){for(let x=1;x<W-1;x++)open(x,8);for(let y=1;y<H-1;y++)open(15,y)}
  if(moat){for(let x=5;x<=15;x++){open(x,4);open(x,12)}for(let y=4;y<=12;y++)open(5,y)}
  if(pillars)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(x%2||y%2)open(x,y);
+ for(const y of map.tunnels||[])open(0,y);
  if(map.solid){ // fill dead ends left by the shape, never the start tiles
   const keep=new Set([RUNNER_SPAWN,...POWER_CELLS,...GHOSTS.map(g=>g.spawn)]);
   for(let again=true;again;){again=false;
-   for(let k=0;k<W*H;k++)if(!wall[k]&&!keep.has(k)&&DIRS.filter(([dx,dy])=>!wall[K(X(k)+dx,Y(k)+dy)]).length<2){wall[k]=1;again=true}}
+   for(let k=0;k<W*H;k++)if(!wall[k]&&!keep.has(k)&&DIRS.filter(([dx,dy])=>{const x=X(k)+dx;return x>=0&&x<W&&!wall[K(x,Y(k)+dy)]}).length+(map.tunnels&&map.tunnels.includes(Y(k))&&(X(k)===0||X(k)===W-1)?1:0)<2){wall[k]=1;again=true}}
  }
  return wall;
 }
 
+// Cleans up a hand-made map: mirrored, bordered, no dead ends, nothing cut off. Returns {wall} or {error}.
+function tidyMap(src){
+ const wall=Uint8Array.from(src), keep=[RUNNER_SPAWN,...POWER_CELLS,...GHOSTS.map(g=>g.spawn)];
+ for(let x=0;x<W;x++){wall[K(x,0)]=1;wall[K(x,H-1)]=1}
+ for(let y=0;y<H;y++)for(let x=0;x<=15;x++)wall[K(W-1-x,y)]=wall[K(x,y)];
+ keep.forEach(k=>wall[k]=0);
+ const S={wall,sealed:new Set()}, isKeep=new Set(keep);
+ for(let again=true;again;){
+  again=false;
+  for(let k=0;k<W*H;k++)if(!wall[k]&&!isKeep.has(k)&&neighbours(S,k).length<2){wall[k]=1;again=true}
+  const d=distances(S,[RUNNER_SPAWN]);
+  for(let k=0;k<W*H;k++)if(!wall[k]&&d[k]>=999&&!isKeep.has(k)){wall[k]=1;again=true}
+ }
+ const d=distances(S,[RUNNER_SPAWN]);
+ if(keep.some(k=>d[k]>=999))return{error:'Every ghost start, power cell and the runner start must connect. Open a path between them.'};
+ if(GHOSTS.some(g=>neighbours(S,g.spawn).length<2))return{error:'Each ghost start needs two exits so it can draw a loop.'};
+ if(wall.reduce((a,b)=>a+(b?0:1),0)<120)return{error:'Open up more corridors: the maze needs at least 120 open tiles.'};
+ return{wall};
+}
 function neighbours(S,k){
  const out=[];
  for(let d=0;d<4;d++){const x=X(k)+DIRS[d][0],y=Y(k)+DIRS[d][1];
   if(x>=0&&y>=0&&x<W&&y<H&&!S.wall[K(x,y)]&&!S.sealed.has(K(x,y)))out.push([K(x,y),d])}
+ if(X(k)===0&&!S.wall[K(W-1,Y(k))]&&!S.sealed.has(K(W-1,Y(k))))out.push([K(W-1,Y(k)),1]);
+ else if(X(k)===W-1&&!S.wall[K(0,Y(k))]&&!S.sealed.has(K(0,Y(k))))out.push([K(0,Y(k)),3]);
  return out;
 }
 function distances(S,sources){
@@ -454,9 +524,10 @@ const mover=k=>({at:k,to:k,t:0,dir:-1,want:-1});
 function fillDots(S,power){
  for(let k=0;k<W*H;k++)if(!S.wall[k]&&k!==RUNNER_SPAWN&&!GHOSTS.some(g=>g.spawn===k)&&(power||!S.power.has(k)))S.pellets.add(k);
 }
+let seedBase=0; // the daily challenge gives everyone the same runner luck
 function newGame(map,plans,level){
  const S={map,wall:makeMaze(MAPS[map]),sealed:new Set(),sealT:0,slowT:0,speedT:0,cool:{slow:0,speed:0,seal:0},
-  rand:rng(MAPS[map].seed+7),level,time:0,hungry:0,catches:0,score:START_POINTS,spent:0,refills:0,over:null,fright:0,events:[]};
+  rand:rng(MAPS[map].seed+7+(seedBase||0)),level,time:0,freezeT:0,burstT:0,fire:new Map(),catchTicks:[],hungry:0,catches:0,score:START_POINTS,spent:0,refills:0,over:null,fright:0,events:[]};
  S.pellets=new Set();S.power=new Set(POWER_CELLS);S.tick=0;S.log=[];
  fillDots(S,true);
  S.runner=mover(RUNNER_SPAWN);
@@ -465,7 +536,7 @@ function newGame(map,plans,level){
   const nearest=distances(S,[g.spawn]);
   const spot=plan.spot??[...POWER_CELLS].sort((a,b)=>nearest[a]-nearest[b])[0];
   return{...mover(g.spawn),home:g.spawn,loop:buildLoop(S,g.spawn,plan.points,plan.mode),mode:plan.mode,closed:plan.mode==='loop'&&!isOpen(i,plan),
-   waits:[...plan.waits],rules:plan.rules.filter(Boolean),spot,idx:0,way:1,back:[],slot:-1,out:0,cmd:'',act:'route',pause:0,waited:-1};
+   waits:[...plan.waits],rules:plan.rules.filter(Boolean),spot,idx:0,way:1,back:[],slot:-1,out:0,cmd:'',act:'route',pause:0,waited:-1,cd:0,dashT:0,cloakT:0,fireT:0};
  });
  return S;
 }
@@ -522,7 +593,7 @@ function survive(S,p,n,live,rs){
 function runnerChoice(S){
  const p=S.runner, opts=neighbours(S,p.at);
  if(!opts.length)return-1;
- const live=S.ghosts.filter(g=>!g.out);
+ const live=S.ghosts.filter(g=>!g.out&&!(g.cloakT>0));
  const gd=distances(S,S.fright>1?[]:live.flatMap(g=>[g.at,g.to]));
  if(S.level==='easy'){
   if(S.rand()<.08)return opts[(S.rand()*opts.length)|0][1];
@@ -652,6 +723,7 @@ function advance(S,m,speed,dt,choose){
    const n=choose();
    if(n===m.at)return;
    m.to=n;m.t=0;m.dir=DIRS.findIndex(([dx,dy])=>X(m.at)+dx===X(n)&&Y(m.at)+dy===Y(n));
+   if(m.dir<0)m.dir=X(n)<X(m.at)?3:1;
   }
   const step=Math.min(move,1-m.t);m.t+=step;move-=step;
   if(m.t>=1-1e-9){m.at=m.to;m.t=0;if(m===S.runner)eat(S)}
@@ -665,30 +737,45 @@ function eat(S){
  S.hungry=0;
  if(S.power.has(k)){S.fright=6;S.events.push('power')}
 }
-const pos=m=>[X(m.at)+(X(m.to)-X(m.at))*m.t, Y(m.at)+(Y(m.to)-Y(m.at))*m.t];
+const pos=m=>{
+ const dx=X(m.to)-X(m.at);
+ if(Math.abs(dx)>1){ // through a tunnel: out of one edge, in from the other
+  const s=dx>0?-1:1;
+  return[m.t<.5?X(m.at)+s*2*m.t:X(m.to)-s*2*(1-m.t),Y(m.at)];
+ }
+ return[X(m.at)+dx*m.t, Y(m.at)+(Y(m.to)-Y(m.at))*m.t];
+};
 
 function resetPositions(S){
  Object.assign(S.runner,mover(RUNNER_SPAWN));
  S.ghosts.forEach(g=>{Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:0,pause:0,waited:-1,act:'route'})});
- S.fright=0;
+ S.fright=0;S.freezeT=0;S.burstT=0;S.fire.clear();
+ S.ghosts.forEach(g=>{g.dashT=g.cloakT=g.fireT=0});
 }
 const AUTO=.9;
 function step(S,dt){
  if(S.over)return;
  S.time+=dt;S.hungry+=dt;S.tick++;
- for(const key of ['fright','slowT','speedT','sealT'])S[key]=Math.max(0,S[key]-dt);
+ const wasScared=S.fright>0;
+ for(const key of ['fright','slowT','speedT','sealT','freezeT','burstT'])S[key]=Math.max(0,S[key]-dt);
+ // When the runner's power runs out on Hard it gets a short burst of speed.
+ if(wasScared&&!S.fright&&S.level==='hard')S.burstT=2.5;
+ for(const [k,until] of S.fire)if(until<=S.time)S.fire.delete(k);
  for(const b in S.cool)S.cool[b]=Math.max(0,S.cool[b]-dt);
  if(!S.sealT&&S.sealed.size)S.sealed.clear();
  const r=S.runner;
- advance(S,r,(S.level==='easy'?4.8:5.2)*(S.slowT?.55:1),dt,()=>{
+ const burnt=S.fire.has(r.at)||S.fire.has(r.to);
+ advance(S,r,S.freezeT?0:(S.level==='easy'?4.8:5.2)*(S.slowT?.55:1)*(burnt?.5:1)*(S.burstT?1.18:1),dt,()=>{
   const d=runnerChoice(S);const o=neighbours(S,r.at).find(o=>o[1]===d);return o?o[0]:r.at});
  for(const g of S.ghosts){
+  for(const key of ['cd','dashT','cloakT','fireT'])g[key]=Math.max(0,g[key]-dt);
+  if(g.fireT>0){S.fire.set(g.at,S.time+5);S.fire.set(g.to,S.time+5)}
   if(g.out){g.out=Math.max(0,g.out-dt);continue}
   if(g.slot>=0&&g.to!==g.at&&g.want===(g.dir+2)%4)reverse(g);
   g.pause=Math.max(0,g.pause-dt);
   // Ghosts chasing on their own are a little slower than ghosts you steer.
   const auto=g.slot<0&&(g.act==='chase'||g.act==='cut')?AUTO:1;
-  advance(S,g,(S.fright?3.2:4.8*auto)*(S.speedT?1.4:1),dt,()=>ghostChoice(S,g));
+  advance(S,g,(S.fright?3.2:4.8*auto)*(S.speedT?1.4:1)*(g.dashT>0?1.7:1),dt,()=>ghostChoice(S,g));
  }
  const [px,py]=pos(r);
  for(const g of S.ghosts){
@@ -698,7 +785,7 @@ function step(S,dt){
   if(S.fright){
    Object.assign(g,mover(g.home),{idx:0,way:1,back:[],out:4,pause:0,waited:-1,act:'route'});S.score=Math.max(0,S.score-200);S.events.push('eaten');
   }else{
-   S.catches++;S.score+=1000;S.events.push('catch');
+   S.catches++;S.score+=1000;S.events.push('catch');S.catchTicks.push(S.tick);
    if(S.catches>=3){S.over='win';S.score+=(S.refills?0:S.pellets.size*10)+Math.max(0,Math.round(180-S.time))*5}
    else resetPositions(S);
    break;
@@ -715,14 +802,25 @@ function setControl(S,i,slot){
 function apply(S,[type,a,b]){
  if(type==='steer'){const g=S.ghosts.find(g=>g.slot===a);if(!g||g.want===b)return false;g.want=b}
  else if(type==='control')setControl(S,a,b);
- else if(type==='cmd'){const g=S.ghosts[a];g.cmd=b;g.back=[];if(b==='return')rejoin(S,g)}
+ else if(type==='cmd'){const g=S.ghosts[a];
+  if(CHASE_LIMIT[b]&&S.ghosts.filter(o=>o!==g&&o.cmd===b).length>=CHASE_LIMIT[b])return false;
+  g.cmd=b;g.back=[];if(b==='return')rejoin(S,g)}
  else if(type==='boost')return useBoost(S,a,b);
+ else if(type==='ability')return useAbility(S,a);
  return true;
 }
 function act(S,ev){
  const tick=S.tick, ok=apply(S,ev);
  if(ok)S.log.push([tick,ev]);
  return ok;
+}
+function useAbility(S,i){
+ const g=S.ghosts[i];
+ if(S.over||!g||g.out||g.cd>0)return false;
+ if(i===1&&distances(S,[g.at])[S.runner.at]>8)return false; // Freeze needs the runner within 8 tiles
+ if(i===0)g.dashT=1.6;else if(i===1)S.freezeT=1.1;else if(i===2)g.fireT=4;else g.cloakT=4;
+ g.cd=ABILITIES[i].cool;
+ return true;
 }
 function useBoost(S,name,tile){
  if(S.over||S.cool[name]||S.score<BOOSTS[name].cost)return false;
@@ -749,9 +847,46 @@ const board=$('board'), ctx=board.getContext('2d');
 const T=32;board.width=W*T;board.height=H*T;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store={get(k){try{return localStorage.getItem('reverse-chase-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('reverse-chase-'+k,v)}catch(e){}}};
+
+/* ---------- sound and buzz ---------- */
+let audio=null, muted=store.get('mute')==='1', lastCount=0;
+const AC=window.AudioContext||window.webkitAudioContext;
+function tone(f,d,type='sine',vol=.07,delay=0,slide=0){
+ const t=audio.currentTime+delay, o=audio.createOscillator(), g=audio.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.02);
+}
+const SFX={
+ tick:()=>tone(660,.08,'square',.04),go:()=>tone(990,.25,'square',.05),
+ catch:()=>{tone(440,.12,'square',.06);tone(660,.12,'square',.06,.1);tone(990,.2,'square',.06,.2)},
+ eaten:()=>tone(300,.3,'sawtooth',.06,0,-220),power:()=>{tone(300,.1,'triangle');tone(600,.2,'triangle',.07,.1)},
+ refill:()=>tone(520,.2,'triangle',.05,0,200),boost:()=>tone(400,.18,'sawtooth',.05,0,500),
+ ability:()=>{tone(700,.1,'square',.05);tone(1000,.14,'square',.05,.08)},
+ win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.12)),
+ lose:()=>[400,330,260,200].forEach((f,i)=>tone(f,.3,'sawtooth',.05,i*.14))};
+function sfx(name,buzz){
+ if(muted)return;
+ try{if(!audio&&AC)audio=new AC();if(audio){if(audio.state==='suspended')audio.resume();SFX[name]()}}catch(e){}
+ try{if(buzz&&navigator.vibrate)navigator.vibrate(buzz)}catch(e){}
+}
+function showMute(){const b=$('mute');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-pressed',muted);b.setAttribute('aria-label',muted?'Sound off':'Sound on')}
+$('mute').addEventListener('click',()=>{muted=!muted;store.set('mute',muted?'1':'0');showMute();if(!muted)sfx('ability')});
+showMute();
+/* ---------- stars: 1 for a win, 1 for 45 s left, and on Hard 1 more for 90 s left ---------- */
+const starsRead=()=>{try{const v=JSON.parse(store.get('stars'));return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+const starsOf=m=>{const v=starsRead();return Math.max(+v[m+':easy']||0,+v[m+':hard']||0)};
+const glyph=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const starsEarned=(level,left)=>1+(left>=45?1:0)+(level==='hard'&&left>=90?1:0);
+function labelMaps(){[...$('map').options].forEach((o,i)=>{const n=starsOf(i);o.textContent=`Map ${i+1}: ${MAPS[i].name}${n?' '+glyph(n):''}`})}
 const allPlans=MAPS.map(()=>[0,1,2,3].map(blankPlan));
+{ // the map made in the editor, if there is one
+ const saved=store.get('custom-map');
+ if(saved&&saved.length===W*H&&/^[01]+$/.test(saved)){const t=tidyMap(Uint8Array.from(saved,c=>+c));if(!t.error)MAPS[CUSTOM].cells=t.wall}
+}
 let map=0, plans=allPlans[0];
 MAPS.forEach((m,i)=>$('map').add(new Option(`Map ${i+1}: ${m.name}`,i)));
+labelMaps();
 const PLAN_TIME=90;
 // Bring back saved routes, dropping anything that no longer fits its maze.
 function loadPlans(){
@@ -763,7 +898,7 @@ function loadPlans(){
    (Array.isArray(saved.all[n])?saved.all[n]:[]).slice(0,4).forEach((p,i)=>{
     if(!p)return;
     const pl=allPlans[n][i];let at=GHOSTS[i].spawn;
-    const joined=Array.isArray(p.points)&&p.points.length<=600&&p.points.every(k=>{const ok=open(k)&&Math.abs(X(k)-X(at))+Math.abs(Y(k)-Y(at))===1;at=k;return ok});
+    const joined=Array.isArray(p.points)&&p.points.length<=600&&p.points.every(k=>{const ok=open(k)&&linked(k,at);at=k;return ok});
     if(joined)pl.points=p.points.slice();
     if(['loop','bounce','once'].includes(p.mode))pl.mode=p.mode;
     if(Array.isArray(p.waits))pl.waits=p.waits.filter(k=>k===GHOSTS[i].spawn||pl.points.includes(k));
@@ -850,6 +985,17 @@ function wallLayer(t){
 function drawLoop(c,t,loop,color,width,offset,closed=true){
  if(loop.length<2)return;
  c.strokeStyle=color;c.lineWidth=width;c.lineJoin=c.lineCap='round';c.beginPath();
+ if(loop.some((k,i)=>i&&Math.abs(X(k)-X(loop[i-1]))>1)||(closed&&Math.abs(X(loop[0])-X(loop[loop.length-1]))>1)){
+  // A route through a tunnel is drawn as pieces, each running off the edge.
+  const seq=closed?[...loop,loop[0]]:loop, px=k=>(X(k)+.5)*t+offset, py=k=>(Y(k)+.5)*t+offset;
+  c.moveTo(px(seq[0]),py(seq[0]));
+  for(let i=1;i<seq.length;i++){
+   const a=seq[i-1],b=seq[i];
+   if(Math.abs(X(a)-X(b))>1){const s=X(a)<X(b)?-1:1;c.lineTo(px(a)+s*t*.6,py(a));c.moveTo(px(b)-s*t*.6,py(b))}
+   c.lineTo(px(b),py(b));
+  }
+  c.stroke();return;
+ }
  const pts=loop.map(k=>[(X(k)+.5)*t+offset,(Y(k)+.5)*t+offset]), n=pts.length;
  const mid=closed?[(pts[0][0]+pts[n-1][0])/2,(pts[0][1]+pts[n-1][1])/2]:pts[0];
  const path=closed?[mid,...pts,mid]:pts;
@@ -889,6 +1035,7 @@ function draw(){
   const r=big?T*.3*pulse:T*.11;
   ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.fill();
  }
+ for(const [k] of S.fire){const x=(X(k)+.5)*T,y=(Y(k)+.5)*T;glow(ctx,x,y,T*.95,'#ff7a1a',.85);glow(ctx,x,y,T*.5,'#ffd24d',.6)}
  const planned=phase==='plan';
  if(planned){
   // Routes only change when they are edited, so they are drawn once and reused.
@@ -925,6 +1072,7 @@ function draw(){
  ctx.globalAlpha=1;
  const [px,py]=pos(S.runner), rx=(px+.5)*T, ry=(py+.5)*T;
  glow(ctx,rx,ry,T*1.2,'#39ff14',.55);drawRunner(ctx,rx,ry,T*1.15,S.runner.dir,clock);
+ if(S.freezeT>0){glow(ctx,rx,ry,T*1.5,'#8fe3ff',.7);ctx.strokeStyle='#8fe3ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(rx,ry,T*.72,0,7);ctx.stroke()}
  S.ghosts.forEach((g,i)=>{
   const [x,y]=pos(g), trail=trails[i], tx=(x+.5)*T, ty=(y+.5)*T, old=trail[trail.length-1];
   if(phase==='plan'||(old&&Math.hypot(old[0]-tx,old[1]-ty)>T*2))trail.length=0;
@@ -932,7 +1080,8 @@ function draw(){
   trail.forEach(([a,b],n)=>{ctx.globalAlpha=n/trail.length*.3;ctx.fillStyle=GHOSTS[i].color;ctx.beginPath();ctx.arc(a,b,T*.06+n*.4,0,7);ctx.fill()});
   ctx.globalAlpha=1;glow(ctx,tx,ty,T*(g.slot>=0?1.6:S.fright>0?1.5:1.15),GHOSTS[i].color,g.slot>=0?.75:S.fright>0?.8:.45);
   if(g.slot>=0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.lineDashOffset=calm?0:-clock*20;ctx.beginPath();ctx.arc(tx,ty,T*.68,0,7);ctx.stroke();ctx.setLineDash([])}
-  ctx.globalAlpha=g.out?.3:1;
+  if(g.dashT>0)glow(ctx,tx,ty,T*2.1,GHOSTS[i].color,.7);
+  ctx.globalAlpha=g.out?.3:g.cloakT>0?.3:1;
   const bob=calm?0:Math.sin(clock*6+i*1.7)*1.8;
   drawGhost(ctx,tx,ty+bob,T*1.3,GHOSTS[i].color,g.dir,S.fright>0);
   if(g.slot>=0){ctx.fillStyle='#fff';ctx.font='700 15px '+'"Outfit",system-ui';ctx.textAlign='center';ctx.fillText('P'+(g.slot+1),tx,ty<T*2?ty+T*1.15:ty-T*.78)}
@@ -970,11 +1119,12 @@ let routeKey='';
 /* ---------- ghost cards ---------- */
 const cards=GHOSTS.map((g,i)=>{
  const el=document.createElement('div');el.className='card panel';el.style.setProperty('--c',g.color);
- el.innerHTML=`<button type="button" class="top" aria-label="${g.name}, ghost ${i+1}"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></button><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><button class="main" data-a="main"></button><div class="cmds">${[['chase','Chase'],['cut','Cut off'],['hold','Hold'],['return','Route']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
+ el.innerHTML=`<button type="button" class="top" aria-label="${g.name}, ghost ${i+1}"><canvas width="68" height="68" style="width:34px;height:34px"></canvas><b>${i+1} · ${g.name}</b></button><canvas class="mini" width="${W*8}" height="${H*8}"></canvas><div class="info"></div><div class="mainrow"><button class="main" data-a="main"></button><button class="abil" data-abil><span class="cool"></span><span class="lbl"></span></button></div><div class="cmds">${[['chase','Chase'],['cut','Cut off'],['hold','Hold'],['return','Route']].map(([v,n])=>`<button data-cmd="${v}">${n}</button>`).join('')}</div>`;
  $('cards').append(el);
  drawGhost(el.querySelector('canvas').getContext('2d'),34,34,66,g.color,3,false);
  el.addEventListener('click',e=>{
   const a=e.target.dataset.a, cmd=e.target.dataset.cmd;
+  if(e.target.closest('[data-abil]')){if(phase!=='plan')ability(i);return}
   if(phase==='plan'){
    selected=i;sealing=false;
    hud();planHelp();
@@ -1051,22 +1201,31 @@ function command(i,c){
  if(!live()&&phase!=='pause')return;
  const g=S.ghosts[i];
  if(g.slot>=0){say(`Release ${GHOSTS[i].name} before giving it a command.`);return}
- const next=g.cmd===c?'':c;act(S,['cmd',i,next]);
+ const next=g.cmd===c?'':c;
+ if(!act(S,['cmd',i,next])){say(`Only ${CHASE_LIMIT[next]} ghosts can ${next==='cut'?'cut off':'chase'} at once. Switch another ghost off first.`);return}
  say(next?`${GHOSTS[i].name}: ${({hold:'holding here',chase:'chasing the runner',cut:'cutting off the escape',return:'back on its route, rules off'})[next]}.`:`${GHOSTS[i].name} is following its rules again.`);
+ hud();
+}
+function ability(i){
+ if(phase!=='play'||S.over||!$('quit').hidden)return;
+ const g=S.ghosts[i];
+ if(g.cd>0||g.out)return;
+ if(act(S,['ability',i])){say(`${GHOSTS[i].name}: ${ABILITIES[i].name}, ${ABILITIES[i].text}.`);sfx('ability',[30])}
+ else say(i===1?'Freeze needs the runner within 8 tiles of Frost.':'That trick is not ready.');
  hud();
 }
 function boost(name){
  if(phase!=='play'||S.over||!$('quit').hidden)return;
  if(!S.cool[name]&&S.score<BOOSTS[name].cost){say(`Not enough points: that boost costs ${BOOSTS[name].cost}.`);return}
  if(name==='seal'){if(!S.cool.seal){sealing=true;say('Tap a corridor on the maze to seal that section.')}return}
- if(act(S,['boost',name]))say(name==='slow'?'Runner slowed.':'Ghosts sped up.');
+ if(act(S,['boost',name])){say(name==='slow'?'Runner slowed.':'Ghosts sped up.');sfx('boost',[30])}
  hud();
 }
 document.querySelectorAll('[data-boost]').forEach(b=>b.addEventListener('click',()=>boost(b.dataset.boost)));
 function savePlans(){
  store.set('plans',JSON.stringify({map,level:$('level').value,all:allPlans.map(list=>list.map(({strokes,...pl})=>pl))}));
 }
-function refreshPlans(){S=newGame(map,plans,$('level').value);version++;shown=[null,null];savePlans();hud()}
+function refreshPlans(){seedBase=daily?daily.key:0;S=newGame(map,plans,$('level').value);version++;shown=[null,null];savePlans();hud()}
 // Another tab saved: take its routes so this tab cannot overwrite them with old ones.
 addEventListener('storage',e=>{
  if(e.key!=='reverse-chase-plans'&&e.key!==null)return;
@@ -1148,7 +1307,10 @@ function nearTile(x,y){
  return best;
 }
 function reach(x,y){
- const k=nearTile(x,y), end=lastTile();
+ const end=lastTile();
+ // Dragging off the edge of a tunnel mouth carries the route out of the other side.
+ if(Math.abs(y-Y(end))<.8&&((x<-.55&&X(end)===0&&!S.wall[K(W-1,Y(end))])||(x>W-.45&&X(end)===W-1&&!S.wall[K(0,Y(end))]))){extend(K(X(end)?0:W-1,Y(end)));return true}
+ const k=nearTile(x,y);
  // Only move once the finger is clearly nearer the new tile, which stops flicker between two tiles.
  if(k<0||k===end||Math.hypot(x-X(k),y-Y(k))>Math.hypot(x-X(end),y-Y(end))-.12)return false;
  const p=plans[selected].points, path=[GHOSTS[selected].spawn,...p];
@@ -1232,7 +1394,9 @@ function tapPlan(k){
 // The arrow keys draw one tile at a time, or move a marker for Wait and Spot.
 function planKey(d){
  const from=tool==='draw'?lastTile():cursor??(cursor=GHOSTS[selected].spawn);
- const x=X(from)+DIRS[d][0], y=Y(from)+DIRS[d][1], k=K(x,y), name=GHOSTS[selected].name;
+ let x=X(from)+DIRS[d][0]; const y=Y(from)+DIRS[d][1], name=GHOSTS[selected].name;
+ if(x<0&&X(from)===0&&y===Y(from))x=W-1;else if(x>=W&&X(from)===W-1)x=0;
+ const k=K(x,y);
  if(x<0||y<0||x>=W||y>=H||S.wall[k]){say(`There is a wall that way.`);return}
  if(tool!=='draw'){cursor=k;say(`Marker at column ${x+1}, row ${y+1}${S.ghosts[selected].loop.includes(k)?', on the route':''}. Press Enter to place.`);return}
  const pl=plans[selected];remember(pl);extend(k);pruneWaits(selected,pl);refreshPlans();
@@ -1263,12 +1427,12 @@ board.addEventListener('pointermove',e=>{if(painting&&e.pointerId===painter&&pha
 function startRound(){
  const left=unready();
  if(left.length){if(phase!=='plan')backToPlan();showError(left);return}
- refreshPlans();rec={map,level:$('level').value,plans:JSON.parse(JSON.stringify(plans))};phase='ready';countdown=3;acc=0;sealing=false;sparks=[];pops=[];
+ refreshPlans();rec={map,level:$('level').value,plans:JSON.parse(JSON.stringify(plans)),seed:seedBase};phase='ready';countdown=3;acc=0;sealing=false;sparks=[];pops=[];
  $('end').hidden=$('intro').hidden=true;
  say('Get ready. Tap a ghost card to take control.');hud();
 }
 function startReplay(){
- S=newGame(rec.map,rec.plans,rec.level);phase='replay';replayAt=0;acc=0;replayPaused=false;sparks=[];pops=[];shown=[null,null];
+ seedBase=rec.seed||0;S=newGame(rec.map,rec.plans,rec.level);renderHighlights();phase='replay';replayAt=0;acc=0;replayPaused=false;sparks=[];pops=[];shown=[null,null];
  $('end').hidden=true;say('Replaying your last round.');hud();
 }
 function backToPlan(){
@@ -1294,9 +1458,16 @@ $('again').addEventListener('click',startRound);
 $('watch').addEventListener('click',startReplay);
 $('rrestart').addEventListener('click',startReplay);
 $('rplay').addEventListener('click',()=>{if(S.over){startReplay();return}replayPaused=!replayPaused;hud()});
+function renderHighlights(){
+ const box=$('hl');box.textContent='';
+ (rec.catchTicks||[]).forEach((t,n)=>{
+  const b=document.createElement('button');b.textContent=`Catch ${n+1}`;b.title=`Jump to just before catch ${n+1}`;
+  b.addEventListener('click',()=>{if(phase==='replay')seek(Math.max(0,t-150))});box.append(b);
+ });
+}
 function seek(to){
  const paused=replayPaused;
- if(to<S.tick){S=newGame(rec.map,rec.plans,rec.level);replayAt=0;shown=[null,null]}
+ if(to<S.tick){seedBase=rec.seed||0;S=newGame(rec.map,rec.plans,rec.level);replayAt=0;shown=[null,null]}
  while(!S.over&&S.tick<to)advanceReplay();
  S.events.length=0;replayPaused=paused;acc=0;sparks=[];pops=[];hud();
 }
@@ -1321,13 +1492,29 @@ $('pause').addEventListener('click',e=>{
  if(phase==='play'&&!S.over){phase='pause';say('Paused.')}else if(phase==='pause'){phase='play';say('Resumed.')}
  hud();
 });
+const TUT=[
+ ['1 · Draw the routes',['Trace a route for each of the four ghosts, starting on the ghost. A Loop must end where it started. With a keyboard, focus the maze and use the arrow keys.','Press Play. The round only starts once all four routes are drawn.']],
+ ['2 · Steer two ghosts',['Tap 🎮 Steer on a card to drive that ghost with Control 1 or Control 2. Two people can play at once. Tap it again to hand the ghost back to its route.']],
+ ['3 · Give orders',['Chase hunts the runner and Cut off blocks its escape. Hold stops a ghost and Route sends it back. At most 3 ghosts can Chase and 2 can Cut off at once.','Optional Advanced rules let ghosts react on their own: Hunter, Ambusher, Cutter and Guard.']],
+ ['4 · Boosts and tricks',['You start with 1000 points to spend on boosts: slow the runner, speed up the ghosts or seal a section.','Each ghost also has a trick on a cooldown: Dash, Freeze, Fire and Cloak. On a keyboard, hold Shift and press 1 to 4.']],
+ ['5 · Win, and earn stars',['Catch the runner 3 times within 3 minutes. If it survives, it wins. When it eats a power cell your ghosts turn grey but keep a coloured outline and their number.','Win with time to spare for up to 3 stars. The third star needs the Hard runner.']]];
+let tut=0;
+function showTut(){
+ const [h,ps]=TUT[tut], box=$('tutBody');box.textContent='';
+ const t=document.createElement('h3');t.textContent=h;box.append(t);
+ ps.forEach(x=>{const p=document.createElement('p');p.textContent=x;box.append(p)});
+ const dots=$('tutDots');dots.textContent='';TUT.forEach((_,n)=>{const d=document.createElement('i');if(n===tut)d.className='on';dots.append(d)});
+ $('tutBack').disabled=tut===0;$('tutNext').disabled=tut===TUT.length-1;
+}
+$('tutBack').addEventListener('click',()=>{if(tut>0){tut--;showTut()}});
+$('tutNext').addEventListener('click',()=>{if(tut<TUT.length-1){tut++;showTut()}});
 let opener=null;
-function openHelp(){if(!$('quit').hidden)return;if(phase==='play'&&!S.over){phase='pause';say('Paused.');hud()}opener=document.activeElement;$('intro').hidden=false;$('gotit').focus()}
+function openHelp(){tut=0;showTut();if(!$('quit').hidden)return;if(phase==='play'&&!S.over){phase='pause';say('Paused.');hud()}opener=document.activeElement;$('intro').hidden=false;$('gotit').focus()}
 function closeHelp(){$('intro').hidden=true;seen=true;store.set('seen','1');if(opener&&opener.offsetParent&&opener!==document.body)opener.focus();else $('gotit').blur()}
 $('help').addEventListener('click',openHelp);
 $('gotit').addEventListener('click',closeHelp);
 // While a dialog is open nothing in the game moves and keys stay inside it.
-const dialog=()=>['intro','quit','error'].map($).find(d=>!d.hidden);
+const dialog=()=>['intro','quit','error','ed'].map($).find(d=>!d.hidden);
 $('level').addEventListener('change',()=>{if(phase==='plan')refreshPlans()});
 // Each map keeps its own routes.
 $('map').addEventListener('change',()=>{if(phase!=='plan')return;map=+$('map').value;plans=allPlans[map];sealing=false;refreshPlans();planHelp()});
@@ -1337,7 +1524,7 @@ addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  const open=dialog();
  if(open){
-  if(e.code==='Escape'){e.preventDefault();open.id==='quit'?keepPlaying():open.id==='intro'?closeHelp():$('errorOk').click()}
+  if(e.code==='Escape'){e.preventDefault();open.id==='quit'?keepPlaying():open.id==='intro'?closeHelp():open.id==='ed'?closeEditor():$('errorOk').click()}
   else if(e.key==='Tab'){
    const items=[...open.querySelectorAll('button')], at=items.indexOf(document.activeElement);
    e.preventDefault();items[(at+(e.shiftKey?-1:1)+items.length)%items.length].focus();
@@ -1359,6 +1546,7 @@ addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat&&(phase==='play'||phase==='pause'||phase==='replay'))$('pause').click();
  }
  else if(KEYS[e.code]){if(inRound()){e.preventDefault();steer(...KEYS[e.code])}}
+ else if(e.shiftKey&&/^Digit[1-4]$/.test(e.code))ability(+e.code[5]-1);
  else if(/^Digit[1-4]$/.test(e.code))toggle(+e.code[5]-1);
  else if(e.code==='KeyZ')boost('slow');
  else if(e.code==='KeyX')boost('speed');
@@ -1404,12 +1592,13 @@ function hud(){
 
  $('pause').textContent=phase==='pause'?'Resume':'Pause';
  $('pause').hidden=planning||phase==='ready'||replaying||!!S.over;
- $('map').hidden=$('level').hidden=!planning;
+ $('map').hidden=$('level').hidden=$('editor').hidden=!planning;
+ $('map').disabled=$('level').disabled=$('editor').disabled=!!daily;
  cards.forEach((el,i)=>{
   const g=S.ghosts[i], main=el.querySelector('[data-a=main]');
   el.classList.toggle('sel',planning&&selected===i);el.classList.toggle('on',g.slot>=0&&!S.over);
   const label=g.slot>=0&&!S.over?'Release':'🎮 Steer';
-  main.hidden=planning||replaying;main.disabled=!!S.over;el.querySelector('.mini').hidden=!planning;
+  main.hidden=planning||replaying;el.querySelector('.mainrow').hidden=planning||replaying;main.disabled=!!S.over;el.querySelector('.mini').hidden=!planning;
   const rules=g.rules.map(r=>RULES[r]).join(' → ')||'Route only';
   const doing=g.slot>=0?'You are steering':g.out?'Returning':g.cmd?({hold:'Holding',chase:'Chasing',cut:'Cutting off',return:'On route'})[g.cmd]:({route:'On route',chase:'Chasing',cut:'Cutting off',ambusher:'In ambush',guard:'Guarding',flee:'Retreating'})[g.act];
   el.querySelector('.info').textContent=planning?(ready(i)?`✓ ${rules}`:plans[i].points.length?'Loop not closed':'Draw a route'):S.over?'Round over':phase==='ready'?rules:doing;
@@ -1417,6 +1606,10 @@ function hud(){
   const cmds=el.querySelector('.cmds');cmds.hidden=planning||replaying;
   cmds.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',g.cmd===b.dataset.cmd);b.disabled=!!S.over});
   if(main.textContent!==label)main.textContent=label;
+  const ab=el.querySelector('[data-abil]'), A=ABILITIES[i];
+  ab.hidden=planning||replaying;ab.disabled=phase!=='play'||!!S.over||g.out>0||g.cd>0;ab.title=A.text;
+  ab.querySelector('.lbl').textContent=g.cd>0?`${A.name} · ${Math.ceil(g.cd)}s`:`✨ ${A.name}`;
+  ab.firstElementChild.style.transform=`scaleX(${g.cd/A.cool})`;
  });
  document.querySelectorAll('[data-boost]').forEach(b=>{
   const n=b.dataset.boost, left=S.cool[n];
@@ -1428,14 +1621,27 @@ function hud(){
 function shake(){const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake')}
 const outcome=()=>S.over==='win'?'You win!':'Time up. The runner wins.';
 const resultText=()=>S.over==='win'?'Runner captured.':'The runner survived the 3 minutes and wins.';
+let lastResult=null;
 function finish(){
  sealing=false;
  rec.log=S.log.slice();rec.ticks=S.tick;
  if(S.over==='win'&&S.score>best){best=S.score;store.set('best',best)}
- const win=S.over==='win';
+ const win=S.over==='win', left=Math.max(0,Math.round(180-S.time)), lv=rec.level;
+ rec.catchTicks=S.catchTicks.slice();rec.seed=seedBase;
+ let earned=0;
+ if(win){earned=starsEarned(lv,left);const all=starsRead(), key=map+':'+lv;if(earned>(+all[key]||0)){all[key]=earned;store.set('stars',JSON.stringify(all))}labelMaps()}
+ const st=$('stars');st.textContent=win?glyph(earned):'';
+ const hint=document.createElement('small');
+ hint.textContent=win?(earned===3?'Perfect round!':lv==='easy'?'Try the Hard runner for a third star.':'Win with 90 seconds or more left for a third star.'):'Draw tighter routes, or use Chase and Cut off together.';
+ st.append(hint);
+ let code='';
+ if(daily){code=`RC-${daily.key}-${map+1}-${S.score}`;if(win&&S.score>(+store.get('daily-'+daily.key)||0))store.set('daily-'+daily.key,S.score)}
+ lastResult={win,score:S.score,catches:S.catches,left,stars:earned,map,level:lv,code};
+ $('next').hidden=!win||!!daily;
+ sfx(win?'win':'lose',win?[80,40,80]:[200]);
  $('endTitle').textContent=win?'YOU WIN':'TIME UP · YOU LOSE';
  $('endTitle').style.color=win?'#39ff14':'#ff6f98';
- $('endText').textContent=`${resultText()} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}`;
+ $('endText').textContent=`${resultText()} Score ${S.score} · Catches ${S.catches}/3 · Boosts cost ${S.spent} · Best ${best}${code?` · Daily code ${code}`:''}`;
  $('end').hidden=false;say(outcome());
 }
 // One fixed game step, with its on-screen effects.
@@ -1444,10 +1650,10 @@ function tick(){
  const [rx,ry]=at(S.runner), ghosts=S.ghosts.map(at), out=S.ghosts.map(g=>g.out);
  if(phase==='replay')advanceReplay();else step(S,STEP);
  for(const e of S.events.splice(0)){
-  if(e==='catch'){burst(rx,ry,'#39ff14');pop(rx,ry,'+1000','#39ff14');shake();say(`Caught! ${S.catches} of 3.`)}
-  else if(e==='refill')say('The dots are back. Only the clock can save the runner now.');
-  else if(e==='power')say('Power cell! Your ghosts are in danger.');
-  else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.')}
+  if(e==='catch'){burst(rx,ry,'#39ff14');pop(rx,ry,'+1000','#39ff14');shake();say(`Caught! ${S.catches} of 3.`);if(phase==='play')sfx('catch',[60,40,60])}
+  else if(e==='refill'){say('The dots are back. Only the clock can save the runner now.');if(phase==='play')sfx('refill')}
+  else if(e==='power'){say('Power cell! Your ghosts are in danger.');if(phase==='play')sfx('power',[40])}
+  else{const i=S.ghosts.findIndex((g,n)=>g.out&&!out[n]);if(i>=0){burst(...ghosts[i],GHOSTS[i].color);pop(...ghosts[i],'−200','#ff6f98')}say('A ghost was eaten. It returns in 4 seconds.');if(phase==='play')sfx('eaten',[90])}
  }
 }
 function frame(now){
@@ -1465,7 +1671,9 @@ function frame(now){
   }
  }else if(phase==='ready'&&!held){
   countdown-=dt;$('count').hidden=countdown<=0;$('count').textContent=Math.ceil(countdown)||'';
-  if(countdown<=0){phase='play';say('Go! Catch the runner 3 times before the 3 minutes run out.');hud()}
+  if(Math.ceil(countdown)!==lastCount&&countdown>0){lastCount=Math.ceil(countdown);sfx('tick')}
+  if(countdown<=0){phase='play';sfx('go');
+   if(twoPlayer){act(S,['control',0,0]);act(S,['control',3,1])}say('Go! Catch the runner 3 times before the 3 minutes run out.');hud()}
  }else if(phase==='play'&&!S.over&&!held){
   for(acc+=dt;acc>=STEP&&!S.over;acc-=STEP)tick();
   if(S.over)finish();
@@ -1486,11 +1694,86 @@ function titleArt(){
 function openTitle(){if(inRound()){askQuit(true);return}if(phase!=='plan')backToPlan();$('title').hidden=false}
 $('home').addEventListener('click',openTitle);
 const leaveTitle=()=>{$('title').hidden=true;document.querySelector('main').inert=false;if(!seen)openHelp()};
-$('custom').addEventListener('click',()=>{leaveTitle();hud();planHelp()});
+let daily=null, twoPlayer=false;
+$('custom').addEventListener('click',()=>{daily=null;twoPlayer=false;leaveTitle();hud();planHelp()});
+$('two').addEventListener('click',()=>{daily=null;twoPlayer=true;leaveTitle();hud();say('Two players: Player 1 steers Ember with WASD or Control 1, Player 2 steers Mint with the arrows or Control 2. Draw all four routes, then press Play.')});
+const dayNumber=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+$('daily').addEventListener('click',()=>{
+ const key=dayNumber();daily={key};twoPlayer=false;
+ map=Math.imul(key,2654435761)>>>0;map%=CUSTOM;plans=allPlans[map];$('map').value=map;$('level').value='hard';
+ leaveTitle();selected=unready()[0]??0;tool='draw';refreshPlans();
+ say(`Daily challenge: ${MAPS[map].name}, Hard runner. Everyone gets the same map and runner today. Best today: ${store.get('daily-'+key)||'none yet'}.`);
+});
+$('next').addEventListener('click',()=>{const n=(map+1)%CUSTOM;backToPlan();map=n;plans=allPlans[n];$('map').value=n;refreshPlans();planHelp()});
+// A score card picture to share or keep.
+$('share').addEventListener('click',()=>{
+ const R=lastResult;if(!R)return;
+ const cv=document.createElement('canvas');cv.width=1200;cv.height=630;const c=cv.getContext('2d'), ff='"Outfit",system-ui,sans-serif';
+ const bg=c.createLinearGradient(0,0,1200,630);bg.addColorStop(0,'#10133a');bg.addColorStop(1,'#35135a');c.fillStyle=bg;c.fillRect(0,0,1200,630);
+ c.fillStyle='#39ff14';c.font='800 52px '+ff;c.textAlign='left';c.fillText('REVERSE CHASE',48,82);
+ c.drawImage(board,48,116,700,384);
+ c.fillStyle='#fff';c.font='800 44px '+ff;c.fillText(R.win?'Runner caught!':'The runner escaped',780,176);
+ c.fillStyle='#ffd84d';c.font='700 58px '+ff;if(R.win)c.fillText(glyph(R.stars),780,252);
+ c.fillStyle='#d5dbff';c.font='600 32px '+ff;
+ [`Score ${R.score}`,`Catches ${R.catches} of 3 · ${R.left}s left`,`${MAPS[R.map].name} · ${R.level} runner`,R.code?`Daily code ${R.code}`:''].forEach((t,n)=>c.fillText(t,780,320+n*52));
+ c.fillStyle='#8e99cc';c.font='500 24px '+ff;c.fillText('devadd2105-max.github.io/Pac-Man-Reimagined-2',48,572);
+ cv.toBlob(blob=>{
+  if(!blob)return;
+  const file=new File([blob],'reverse-chase-score.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Reverse Chase',text:`I scored ${R.score} on Reverse Chase.`}).catch(()=>{});
+  else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reverse-chase-score.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);say('Score card saved to your downloads.')}
+ },'image/png');
+});
+/* ---------- map editor ---------- */
+const ED_T=24, edCanvas=$('edCanvas'), ec=edCanvas.getContext('2d'), keepTiles=new Set([RUNNER_SPAWN,...POWER_CELLS,...GHOSTS.map(g=>g.spawn)]);
+let edWall=null, edTool='wall', edPaint=false, edOpener=null;
+function edDraw(){
+ ec.clearRect(0,0,edCanvas.width,edCanvas.height);
+ for(let k=0;k<W*H;k++){
+  const x=X(k),y=Y(k);
+  ec.fillStyle=edWall[k]?'#1f4fb8':'#0b1030';ec.fillRect(x*ED_T+1,y*ED_T+1,ED_T-2,ED_T-2);
+  if(keepTiles.has(k)){ec.fillStyle='#39ff14';ec.beginPath();ec.arc(x*ED_T+ED_T/2,y*ED_T+ED_T/2,5,0,7);ec.fill()}
+ }
+ GHOSTS.forEach(g=>{ec.fillStyle=g.color;ec.beginPath();ec.arc(X(g.spawn)*ED_T+ED_T/2,Y(g.spawn)*ED_T+ED_T/2,6,0,7);ec.fill()});
+ ec.strokeStyle='#ffffff66';ec.setLineDash([4,4]);ec.beginPath();ec.moveTo(15.5*ED_T,0);ec.lineTo(15.5*ED_T,H*ED_T);ec.stroke();ec.setLineDash([]);
+}
+function edSet(e){
+ const r=edCanvas.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*W), y=Math.floor((e.clientY-r.top)/r.height*H);
+ if(x<0||y<=0||x>=W||y>=H-1)return;
+ const mx=x>15?W-1-x:x, k=K(mx,y), m=K(W-1-mx,y);
+ if(keepTiles.has(k)||keepTiles.has(m))return;
+ const v=edTool==='wall'?1:0;
+ if(edWall[k]!==v){edWall[k]=edWall[m]=v;edDraw()}
+}
+edCanvas.addEventListener('pointerdown',e=>{e.preventDefault();edPaint=true;edCanvas.setPointerCapture(e.pointerId);$('edMsg').textContent='';edSet(e)});
+edCanvas.addEventListener('pointermove',e=>{if(edPaint)edSet(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>edCanvas.addEventListener(n,()=>edPaint=false));
+document.querySelectorAll('[data-edtool]').forEach(b=>b.addEventListener('click',()=>{edTool=b.dataset.edtool;document.querySelectorAll('[data-edtool]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+function openEditor(){
+ if(phase!=='plan'||daily)return;
+ edWall=Uint8Array.from(makeMaze(MAPS[map]));$('edMsg').textContent='';edOpener=document.activeElement;
+ $('ed').hidden=false;edDraw();$('edSave').focus();
+}
+function closeEditor(){$('ed').hidden=true;if(edOpener&&edOpener.offsetParent)edOpener.focus()}
+$('editor').addEventListener('click',openEditor);
+$('edCancel').addEventListener('click',closeEditor);
+$('edCopy').addEventListener('click',()=>{edWall=Uint8Array.from(makeMaze(MAPS[map]));$('edMsg').textContent='';edDraw()});
+$('edClear').addEventListener('click',()=>{edWall.fill(1);keepTiles.forEach(k=>edWall[k]=0);$('edMsg').textContent='';edDraw()});
+$('edSave').addEventListener('click',()=>{
+ const t=tidyMap(edWall);
+ if(t.error){$('edMsg').textContent=t.error;return}
+ MAPS[CUSTOM].cells=t.wall;store.set('custom-map',[...t.wall].join(''));wallCache.clear();
+ allPlans[CUSTOM].forEach(pl=>{delete pl.strokes;Object.assign(pl,blankPlan())});
+ map=CUSTOM;plans=allPlans[map];$('map').value=map;closeEditor();selected=0;tool='draw';refreshPlans();
+ say('Your map is saved. Draw a route for each ghost, then press Play.');
+});
+
 $('how').addEventListener('click',openHelp);
 // Quick start: the easier runner. Rules saved earlier are left as they are.
-$('quick').addEventListener('click',()=>{leaveTitle();$('level').value='easy';selected=unready()[0]??0;tool='draw';refreshPlans();const ruled=plans.some(p=>p.rules.some(Boolean));if(unready().length)planHelp();else say(ruled?'Your saved routes and rules are ready. Press Play.':'Your saved routes are ready. Press Play.')});
+$('quick').addEventListener('click',()=>{daily=null;twoPlayer=false;leaveTitle();$('level').value='easy';selected=unready()[0]??0;tool='draw';refreshPlans();const ruled=plans.some(p=>p.rules.some(Boolean));if(unready().length)planHelp();else say(ruled?'Your saved routes and rules are ready. Press Play.':'Your saved routes are ready. Press Play.')});
 planHelp();hud();requestAnimationFrame(frame);
+// Offline copy: works once the page has been opened online.
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
 </script>
 </body>
